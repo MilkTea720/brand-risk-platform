@@ -1,32 +1,183 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>社群輿情分析品牌風險預警平臺</title>
-<style>body{font-family:system-ui,"Microsoft JhengHei",sans-serif;background:#f6f7f9;color:#222;margin:0}main{max-width:960px;margin:auto;padding:24px}header{background:#fff;padding:20px;border-radius:12px}.card{background:#fff;padding:20px;border-radius:12px;margin-top:16px}input,button,textarea{font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px}button{background:#2563eb;color:#fff;border:0;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1}.muted{color:#666}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.num{font-size:32px;font-weight:700}</style></head>
-<body><main>
-<header><h1>社群輿情分析品牌風險預警平臺</h1><p class="muted">致理科技大學 資訊管理系 資四C</p></header>
-<section class="card" id="auth"><h2>登入</h2><div class="row"><input id="user" placeholder="電子郵件" type="email"><input id="pass" type="password" placeholder="密碼"><button onclick="login()">登入</button></div><p>還沒有帳號？<a href="#" onclick="showRegister();return false">前往註冊</a></p><p id="authmsg" class="muted"></p></section>
-<section class="card" id="reg" hidden><h2>註冊</h2><div class="row"><input id="ruser" placeholder="電子郵件" type="email"></div><div class="row" style="margin-top:8px"><input id="rpass" type="password" placeholder="密碼（至少8碼，含大小寫與數字）"><input id="rpass2" type="password" placeholder="再次輸入密碼"><button onclick="register()">註冊</button></div><p>已有帳號？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="regmsg" class="muted"></p></section>
-<section class="card" id="app" hidden>
-<div class="row"><strong id="who"></strong><button onclick="logout()">登出</button></div>
-<h2>關鍵字搜尋</h2><div class="row"><input id="kw" placeholder="輸入公司、詞語、產品或事件，例如：台積電"><button onclick="search()">搜尋分析</button></div>
-<div class="grid" style="margin-top:16px"><div class="card"><div class="muted">討論聲量</div><div class="num" id="vol">-</div></div><div class="card"><div class="muted">正面比例</div><div class="num" id="pos">-</div></div><div class="card"><div class="muted">負面比例</div><div class="num" id="neg">-</div></div><div class="card"><div class="muted">風險指數</div><div class="num" id="risk">-</div></div></div>
-<h3>我的搜尋紀錄</h3><ul id="history"></ul>
-<h3>團隊分工</h3><p>智慧體驗服務模組：情緒分析、風險預警與使用體驗<br>電子商務應用模組：購買意圖與通路分析<br>雲端資訊服務模組：資料蒐集、雲端資料庫與系統維護</p>
-</section></main>
+<style>
+body{font-family:system-ui,"Microsoft JhengHei",sans-serif;background:#f6f7f9;color:#222;margin:0}
+main{max-width:1020px;margin:auto;padding:20px}header,.card{background:#fff;padding:20px;border-radius:12px;margin-top:14px}
+input,button,textarea,select{font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{background:#2563eb;color:#fff;border:0;cursor:pointer}button.gray{background:#e5e7eb;color:#222}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input,.row textarea{flex:1}.muted{color:#666}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.num{font-size:32px;font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.tabs button{background:#e5e7eb;color:#222}.tabs button.on{background:#2563eb;color:#fff}
+.item{border-top:1px solid #eee;padding:10px 0}.tag{display:inline-block;background:#eef2ff;border-radius:99px;padding:2px 10px;font-size:13px;margin-right:4px}
+.pos{color:#15803d}.neg{color:#b91c1c}.bar{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden;display:flex}
+textarea{width:100%;min-height:110px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #eee;padding:8px;text-align:left}
+</style></head><body><main>
+<header><h1>社群輿情分析品牌風險預警平臺</h1><p class="muted">致理科技大學 資訊管理系 資四C 畢業專題</p></header>
+
+<section class="card" id="auth"><h2>登入</h2>
+<div class="row"><input id="user" placeholder="電子郵件" type="email"><input id="pass" type="password" placeholder="密碼"><button onclick="login()">登入</button></div>
+<p>還沒有帳號？<a href="#" onclick="showRegister();return false">前往註冊</a></p><p id="authmsg" class="muted"></p></section>
+
+<section class="card" id="reg" hidden><h2>註冊</h2>
+<div class="row"><input id="rname" placeholder="姓名"><select id="rmodule"><option>智慧體驗服務模組</option><option>電子商務應用模組</option><option>雲端資訊服務模組</option></select></div>
+<div class="row" style="margin-top:8px"><input id="ruser" placeholder="電子郵件（帳號）" type="email"></div>
+<div class="row" style="margin-top:8px"><input id="rpass" type="password" placeholder="密碼（至少8碼，含大小寫與數字）"><input id="rpass2" type="password" placeholder="再次輸入密碼"><button onclick="register()">註冊</button></div>
+<p>已有帳號？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="regmsg" class="muted"></p></section>
+
+<div id="app" hidden>
+<section class="card"><div class="row"><strong id="who"></strong><span class="muted" id="whomodule"></span><button class="gray" onclick="logout()">登出</button></div>
+<h2>關鍵字搜尋</h2><p class="muted">輸入公司、詞語、產品或事件，搜尋公開資料並自動分析聲量、情緒、議題與風險。搜尋結果會存進你的帳號。</p>
+<div class="row"><input id="kw" placeholder="例如：台積電、星巴克、颱風假"><button onclick="search()">搜尋分析</button></div>
+<p id="searchmsg" class="muted"></p>
+<h3>我的搜尋紀錄</h3><div id="history"></div></section>
+
+<nav class="tabs" id="tabs"></nav>
+
+<section class="card tabpage" id="page-總覽"><h2 id="ovtitle">總覽</h2>
+<div class="grid">
+<div class="card"><div class="muted">討論聲量（則）</div><div class="num" id="vol">-</div></div>
+<div class="card"><div class="muted">正面</div><div class="num pos" id="pos">-</div></div>
+<div class="card"><div class="muted">負面</div><div class="num neg" id="neg">-</div></div>
+<div class="card"><div class="muted">風險指數（0–100）</div><div class="num" id="risk">-</div></div></div>
+<h3>情緒分布</h3><div class="bar"><div id="barpos" style="background:#22c55e"></div><div id="barneu" style="background:#d1d5db"></div><div id="barneg" style="background:#ef4444"></div></div>
+<p class="muted" id="sentnote"></p><h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
+
+<section class="card tabpage" id="page-討論資料" hidden><h2>討論資料</h2><div id="mentions"></div></section>
+
+<section class="card tabpage" id="page-風險警示" hidden><h2>風險警示</h2><p class="muted">負面比例過高、聲量明顯增加或出現危機關鍵字時自動產生。</p><div id="alerts"></div></section>
+
+<section class="card tabpage" id="page-購買意圖" hidden><h2>購買意圖分析（電子商務應用模組）</h2><div id="commerce"></div></section>
+
+<section class="card tabpage" id="page-資料管理" hidden><h2>資料管理（雲端資訊服務模組）</h2>
+<h3>手動新增一則討論</h3><div class="row"><input id="mkw" placeholder="關鍵字"><input id="mplatform" placeholder="平台，如 YouTube / Dcard"></div>
+<div class="row" style="margin-top:8px"><textarea id="mtext" placeholder="貼上留言或討論內容"></textarea></div>
+<p><button onclick="addManual()">新增並分析情緒</button></p>
+<h3>CSV 匯入</h3><p class="muted">欄位：keyword,platform,text,date,url（第一列標題）。重複內容會自動略過，適合匯入組員蒐集的 YouTube / Dcard 留言。</p>
+<input type="file" id="csvfile" accept=".csv"><button onclick="importCsv()">匯入 CSV</button> <span id="csvmsg" class="muted"></span>
+<h3>匯出與清除</h3><button class="gray" onclick="exportCsv()">匯出我的資料 CSV</button>
+<button class="gray" onclick="clearMine()">清除我的討論資料</button></section>
+
+<section class="card tabpage" id="page-團隊與報告" hidden><h2>團隊分工</h2>
+<p><strong>致理科技大學 資訊管理系 資四C</strong></p>
+<table><tr><th>模組</th><th>人數</th><th>負責內容</th></tr>
+<tr><td>智慧體驗服務模組</td><td>1 人（組長 陳胤廷）</td><td>情緒分析、風險指數、儀表板與預警體驗、第四章研究結果與分析</td></tr>
+<tr><td>電子商務應用模組</td><td>1 人</td><td>購買意圖、通路與競品分析</td></tr>
+<tr><td>雲端資訊服務模組</td><td>4 人</td><td>資料蒐集、資料庫、CSV 匯入去重與備份</td></tr></table>
+<h3>第四章報告草稿</h3><p class="muted">依目前關鍵字的實際資料產生，數字與總覽一致；資料來源限制會寫在草稿開頭。</p>
+<button onclick="makeReport()">產生報告草稿</button> <button class="gray" onclick="downloadReport()">下載草稿</button>
+<textarea id="report" style="margin-top:10px" placeholder="產生的草稿會出現在這裡"></textarea></section>
+</div></main>
+
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const POS=['好','喜歡','推薦','滿意','優秀','成長','獲利','創新','方便','快速','便宜','優惠','支持','成功','領先','讚','開心','值得','穩定','突破'];
+const NEG=['差','爛','失望','抱怨','問題','故障','延遲','漲價','虧損','危機','爭議','投訴','退款','詐騙','倒閉','裁員','罰','違規','停電','當機','負評','生氣','不滿','風險','下跌','取消'];
+const CRISIS=['詐騙','倒閉','危機','違規','罰','投訴','退款','當機','停電','食安','外洩'];
+const BUY=['買','購買','入手','下單','價格','優惠','折扣','推薦','值得','多少錢','訂購','預購'];
+const TOPICS={'價格與優惠':['價格','優惠','折扣','便宜','漲價'],'品質與故障':['品質','故障','壞','當機','問題'],'服務與客服':['服務','客服','退款','投訴'],'成長與獲利':['成長','獲利','營收','領先'],'危機與爭議':CRISIS};
+let currentKw='';
 const users=()=>JSON.parse(localStorage.getItem('users')||'{}');
-function save(u){localStorage.setItem('users',JSON.stringify(u))}
+const save=u=>localStorage.setItem('users',JSON.stringify(u));
+const me=()=>localStorage.getItem('current');
+function myData(){let u=users(),c=me();if(!u[c])return null;u[c].mentions??=[];u[c].history??=[];u[c].alerts??=[];return u}
 function showRegister(){$('auth').hidden=true;$('reg').hidden=false}
 function showLogin(){$('reg').hidden=true;$('auth').hidden=false}
-function register(){let e=$('ruser').value.trim().toLowerCase(),pw=$('rpass').value,pw2=$('rpass2').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return $('regmsg').textContent='帳號必須是電子郵件';if(!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(pw))return $('regmsg').textContent='密碼至少8碼，含大小寫英文與數字';if(pw!==pw2)return $('regmsg').textContent='兩次密碼不一致';let u=users();if(u[e])return $('regmsg').textContent='此電子郵件已註冊';u[e]={pass:pw,history:[]};save(u);$('regmsg').textContent='註冊成功，請返回登入'}
-function login(){let u=users()[$('user').value];if(!u||u.pass!==$('pass').value)return $('authmsg').textContent='帳號或密碼錯誤';localStorage.setItem('current',$('user').value);show()}
+function register(){let e=$('ruser').value.trim().toLowerCase(),pw=$('rpass').value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return $('regmsg').textContent='帳號必須是電子郵件';
+ if(!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(pw))return $('regmsg').textContent='密碼至少8碼，含大小寫英文與數字';
+ if(pw!==$('rpass2').value)return $('regmsg').textContent='兩次密碼不一致';
+ let u=users();if(u[e])return $('regmsg').textContent='此電子郵件已註冊，請直接登入';
+ u[e]={pass:pw,name:$('rname').value.trim(),module:$('rmodule').value,history:[],mentions:[],alerts:[]};save(u);
+ $('regmsg').textContent='註冊成功，請返回登入';}
+function login(){let e=$('user').value.trim().toLowerCase(),u=users()[e];
+ if(!u||u.pass!==$('pass').value)return $('authmsg').textContent='帳號或密碼錯誤';
+ localStorage.setItem('current',e);show()}
 function logout(){localStorage.removeItem('current');location.reload()}
-function show(){let c=localStorage.getItem('current');if(!c)return;$('auth').hidden=true;$('app').hidden=false;$('who').textContent='使用者：'+c;render()}
-function render(){let c=localStorage.getItem('current'),h=users()[c].history;$('history').innerHTML=h.map(x=>'<li>'+x.time+' — '+x.keyword+'（風險 '+x.risk+'）</li>').join('')||'<li>尚無紀錄</li>'}
+function sentiment(text){let p=POS.filter(w=>text.includes(w)).length,n=NEG.filter(w=>text.includes(w)).length;
+ return p>n?'正面':n>p?'負面':'中立'}
+function addMentions(list){let u=myData(),c=me(),seen=new Set(u[c].mentions.map(m=>m.keyword+'|'+m.title+'|'+m.text)),added=0;
+ for(let m of list){let k=m.keyword+'|'+m.title+'|'+m.text;if(seen.has(k))continue;seen.add(k);
+  m.sentiment=sentiment(m.title+' '+m.text);m.id=Date.now()+Math.random();u[c].mentions.unshift(m);added++}
+ save(u);return added}
 async function search(){let kw=$('kw').value.trim();if(!kw)return alert('請輸入關鍵字');
-let vol=0;try{let r=await fetch('https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(kw)+'&format=json&origin=*');let j=await r.json();vol=j.query.searchinfo.totalhits}catch(e){vol=kw.length*37}
-let seed=[...kw].reduce((a,c)=>a+c.charCodeAt(0),0),pos=35+seed%30,neg=15+seed%25,risk=Math.min(100,Math.round(neg*1.6+(vol>1000?20:5)));
-$('vol').textContent=vol;$('pos').textContent=pos+'%';$('neg').textContent=neg+'%';$('risk').textContent=risk;
-let u=users(),c=localStorage.getItem('current');u[c].history.unshift({keyword:kw,risk,time:new Date().toLocaleString()});save(u);render()}
+ currentKw=kw;$('searchmsg').textContent='搜尋中…';let found=[],notes=[];
+ try{let r=await fetch('https://zh.wikipedia.org/w/api.php?action=query&list=search&srlimit=20&srsearch='+encodeURIComponent(kw)+'&format=json&origin=*');
+  let j=await r.json();for(let s of j.query.search)found.push({keyword:kw,platform:'維基百科',title:s.title,
+   text:s.snippet.replace(/<[^>]+>/g,''),url:'https://zh.wikipedia.org/wiki/'+encodeURIComponent(s.title),date:''});
+  notes.push('維基百科 '+j.query.search.length+' 則');}catch(e){notes.push('維基百科連不上')}
+ try{let ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+  let r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(kw)+'&mode=ArtList&maxrecords=25&format=json&sort=DateDesc',{signal:ctl.signal});
+  let t=await r.text(),j=JSON.parse(t);
+  for(let a of (j.articles||[]))found.push({keyword:kw,platform:a.domain||'新聞',title:a.title||'',text:'',url:a.url||'',date:(a.seendate||'').slice(0,8)});
+  notes.push('全球新聞索引 '+(j.articles||[]).length+' 則');}catch(e){notes.push('新聞索引暫時無回應（有頻率限制，稍後再搜）')}
+ let added=addMentions(found),st=stats(kw);
+ let u=myData(),c=me();u[c].history.unshift({keyword:kw,risk:st.risk,volume:st.vol,time:new Date().toLocaleString()});save(u);
+ makeAlerts(kw,st);$('searchmsg').textContent='完成：'+notes.join('、')+'；新增 '+added+' 則（重複自動略過）。Dcard/PTT/YouTube 留言請用「資料管理」CSV 匯入補齊。';
+ render()}
+function mine(kw){let u=myData();if(!u)return[];let all=u[me()].mentions;return kw?all.filter(m=>m.keyword===kw):all}
+function stats(kw){let ms=mine(kw),vol=ms.length,pos=ms.filter(m=>m.sentiment==='正面').length,
+ neg=ms.filter(m=>m.sentiment==='負面').length,neu=vol-pos-neg;
+ let crisis=ms.filter(m=>CRISIS.some(w=>(m.title+m.text).includes(w))).length;
+ let risk=vol?Math.min(100,Math.round(neg/vol*70+Math.min(30,crisis*6))):0;
+ return{ms,vol,pos,neg,neu,crisis,risk}}
+function makeAlerts(kw,st){if(!st.vol)return;let u=myData(),c=me(),a=[];
+ if(st.neg/st.vol>=0.3)a.push(kw+' 負面比例 '+(st.neg/st.vol*100).toFixed(1)+'%（'+st.neg+'/'+st.vol+' 則），建議優先處理');
+ if(st.crisis)a.push(kw+' 出現危機關鍵字 '+st.crisis+' 則，請查看討論資料');
+ if(st.risk>=60)a.push(kw+' 風險指數 '+st.risk+'，達高風險門檻');
+ for(let t of a)if(!u[c].alerts.some(x=>x.text===t&&!x.closed))u[c].alerts.unshift({text:t,time:new Date().toLocaleString(),closed:false});
+ save(u)}
+const PAGES=['總覽','討論資料','風險警示','購買意圖','資料管理','團隊與報告'];
+function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
+ $('who').textContent='使用者：'+(d.name||c);$('whomodule').textContent=d.module||'';
+ $('history').innerHTML=d.history.length?d.history.map((h,i)=>'<div class="item"><a href="#" onclick="rerun('+i+');return false">'+esc(h.keyword)+'</a> <span class="muted">'+esc(h.time)+'，聲量 '+h.volume+'，風險 '+h.risk+'</span> <button class="gray" onclick="delHistory('+i+')">刪除</button></div>').join(''):'<p class="muted">尚無紀錄</p>';
+ let kw=currentKw||(d.history[0]&&d.history[0].keyword)||'';currentKw=kw;let st=stats(kw);
+ $('ovtitle').textContent='總覽'+(kw?'：'+kw:'');$('vol').textContent=st.vol;
+ $('pos').textContent=st.vol?(st.pos/st.vol*100).toFixed(1)+'%':'-';
+ $('neg').textContent=st.vol?(st.neg/st.vol*100).toFixed(1)+'%':'-';$('risk').textContent=st.vol?st.risk:'-';
+ $('barpos').style.width=(st.vol?st.pos/st.vol*100:0)+'%';$('barneu').style.width=(st.vol?st.neu/st.vol*100:0)+'%';$('barneg').style.width=(st.vol?st.neg/st.vol*100:0)+'%';
+ $('sentnote').textContent=st.vol?('正面 '+st.pos+' 則、中立 '+st.neu+' 則、負面 '+st.neg+' 則。情緒由中文詞彙規則判定，每則可在討論資料核對原文。'):'先搜尋一個關鍵字，或匯入 CSV。';
+ $('topics').innerHTML=Object.entries(TOPICS).map(([t,ws])=>{let n=st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length;
+  return '<span class="tag">'+t+'：'+n+'</span>'}).join('')||'-';
+ let pf={};st.ms.forEach(m=>pf[m.platform]=(pf[m.platform]||0)+1);
+ $('platforms').innerHTML=Object.entries(pf).map(([p,n])=>'<span class="tag">'+esc(p)+'：'+n+'</span>').join('')||'-';
+ $('mentions').innerHTML=st.ms.length?st.ms.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span> '+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div></div>').join(''):'<p class="muted">尚無資料</p>';
+ $('alerts').innerHTML=d.alerts.length?d.alerts.map((a,i)=>'<div class="item">'+(a.closed?'✅ 已結案：':'⚠️ ')+esc(a.text)+' <span class="muted">'+esc(a.time)+'</span>'+(a.closed?'':' <button class="gray" onclick="closeAlert('+i+')">結案</button>')+'</div>').join(''):'<p class="muted">目前沒有警示</p>';
+ let buy=st.ms.filter(m=>BUY.some(w=>(m.title+m.text).includes(w)));
+ $('commerce').innerHTML='<p>目前關鍵字共 '+st.vol+' 則，其中含購買意圖訊號（買、價格、優惠、推薦等）<strong>'+buy.length+' 則</strong>（'+(st.vol?(buy.length/st.vol*100).toFixed(1):0)+'%）。</p>'+
+  buy.slice(0,10).map(m=>'<div class="item">'+esc(m.title||m.text.slice(0,80))+' <span class="muted">'+esc(m.platform)+'</span></div>').join('');}
+function rerun(i){let u=myData();$('kw').value=u[me()].history[i].keyword;search()}
+function delHistory(i){let u=myData();u[me()].history.splice(i,1);save(u);render()}
+function closeAlert(i){let u=myData();u[me()].alerts[i].closed=true;save(u);render()}
+function addManual(){let kw=$('mkw').value.trim(),text=$('mtext').value.trim();if(!kw||!text)return alert('關鍵字和內容都要填');
+ currentKw=kw;addMentions([{keyword:kw,platform:$('mplatform').value.trim()||'手動新增',title:text.slice(0,60),text,url:'',date:new Date().toISOString().slice(0,10)}]);
+ makeAlerts(kw,stats(kw));render();alert('已新增')}
+function parseCsv(t){let rows=[],row=[],cell='',q=false;for(let i=0;i<t.length;i++){let ch=t[i];
+ if(q){if(ch==='"'&&t[i+1]==='"'){cell+='"';i++}else if(ch==='"')q=false;else cell+=ch}
+ else if(ch==='"')q=true;else if(ch===','){row.push(cell);cell=''}else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(ch!=='\r')cell+=ch}
+ if(cell||row.length){row.push(cell);rows.push(row)}return rows}
+async function importCsv(){let f=$('csvfile').files[0];if(!f)return alert('先選 CSV 檔');
+ let rows=parseCsv(await f.text()),head=rows.shift().map(h=>h.trim().toLowerCase()),idx=n=>head.indexOf(n);
+ let list=rows.filter(r=>r.length>2).map(r=>({keyword:r[idx('keyword')]||currentKw,platform:r[idx('platform')]||'CSV匯入',
+  title:(r[idx('text')]||'').slice(0,60),text:r[idx('text')]||'',url:r[idx('url')]||'',date:r[idx('date')]||''})).filter(m=>m.keyword&&m.text);
+ if(list[0])currentKw=list[0].keyword;let added=addMentions(list);
+ $('csvmsg').textContent='匯入完成：新增 '+added+' 則，略過重複 '+(list.length-added)+' 則';makeAlerts(currentKw,stats(currentKw));render()}
+function exportCsv(){let rows=[['keyword','platform','text','date','url','sentiment']].concat(mine('').map(m=>[m.keyword,m.platform,m.text||m.title,m.date,m.url,m.sentiment]));
+ let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ download(new Blob(['\ufeff'+csv],{type:'text/csv'}),'brand-risk-data.csv')}
+function clearMine(){if(!confirm('確定清除你帳號的討論資料？'))return;let u=myData();u[me()].mentions=[];save(u);render()}
+function makeReport(){let kw=currentKw,st=stats(kw);if(!kw||!st.vol)return alert('先搜尋一個關鍵字');
+ let pf={};st.ms.forEach(m=>pf[m.platform]=(pf[m.platform]||0)+1);
+ $('report').value='第四章 研究結果與分析（草稿）\n\n資料來源說明：本章數字由本平臺依關鍵字「'+kw+'」蒐集之公開資料（'+
+  Object.entries(pf).map(([p,n])=>p+' '+n+' 則').join('、')+'）計算，情緒採中文詞彙規則判定；社群留言另以 CSV 匯入補齊，判讀時應留意來源範圍。\n\n'+
+  '一、聲量與情緒\n本次共蒐集 '+st.vol+' 則討論，其中正面 '+st.pos+' 則（'+(st.pos/st.vol*100).toFixed(1)+'%）、中立 '+st.neu+' 則（'+(st.neu/st.vol*100).toFixed(1)+'%）、負面 '+st.neg+' 則（'+(st.neg/st.vol*100).toFixed(1)+'%）。\n\n'+
+  '二、品牌風險判讀\n風險指數為 '+st.risk+'（0–100），危機關鍵字出現於 '+st.crisis+' 則討論。'+(st.risk>=60?'已達高風險門檻，建議啟動預警回應。':st.risk>=30?'屬中度風險，建議持續監測負面議題。':'目前風險偏低，維持例行監測即可。')+'\n\n'+
+  '三、議題分布\n'+Object.entries(TOPICS).map(([t,ws])=>t+'：'+st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length+' 則').join('；')+'。\n\n'+
+  '四、小結\n平臺能以單一關鍵字完成聲量、情緒、議題與風險的一次性分析，並以警示清單支援後續追蹤，達成品牌風險預警之目的。';}
+function downloadReport(){if(!$('report').value)makeReport();download(new Blob([$('report').value],{type:'text/plain'}),'chapter4-draft.txt')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+function show(){if(!me()||!users()[me()])return;$('auth').hidden=true;$('reg').hidden=true;$('app').hidden=false;
+ $('tabs').innerHTML=PAGES.map((p,i)=>'<button class="'+(i===0?'on':'')+'" onclick="tab(\''+p+'\',this)">'+p+'</button>').join('');render()}
+function tab(p,btn){PAGES.forEach(x=>$('page-'+x).hidden=x!==p);document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
 show();
 </script></body></html>
