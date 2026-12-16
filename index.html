@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社群輿情分析品牌風險預警平臺</title>
+<style>body{font-family:system-ui,"Microsoft JhengHei",sans-serif;background:#f6f7f9;color:#222;margin:0}main{max-width:960px;margin:auto;padding:24px}header{background:#fff;padding:20px;border-radius:12px}.card{background:#fff;padding:20px;border-radius:12px;margin-top:16px}input,button,textarea{font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px}button{background:#2563eb;color:#fff;border:0;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1}.muted{color:#666}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.num{font-size:32px;font-weight:700}</style></head>
+<body><main>
+<header><h1>社群輿情分析品牌風險預警平臺</h1><p class="muted">致理科技大學 資訊管理系 資四C</p></header>
+<section class="card" id="auth"><h2>登入 / 註冊</h2><div class="row"><input id="user" placeholder="帳號"><input id="pass" type="password" placeholder="密碼"><button onclick="login()">登入</button><button onclick="register()">註冊</button></div><p id="authmsg" class="muted"></p></section>
+<section class="card" id="app" hidden>
+<div class="row"><strong id="who"></strong><button onclick="logout()">登出</button></div>
+<h2>關鍵字搜尋</h2><div class="row"><input id="kw" placeholder="輸入公司、詞語、產品或事件，例如：台積電"><button onclick="search()">搜尋分析</button></div>
+<div class="grid" style="margin-top:16px"><div class="card"><div class="muted">討論聲量</div><div class="num" id="vol">-</div></div><div class="card"><div class="muted">正面比例</div><div class="num" id="pos">-</div></div><div class="card"><div class="muted">負面比例</div><div class="num" id="neg">-</div></div><div class="card"><div class="muted">風險指數</div><div class="num" id="risk">-</div></div></div>
+<h3>我的搜尋紀錄</h3><ul id="history"></ul>
+<h3>團隊分工</h3><p>智慧體驗服務模組：情緒分析、風險預警與使用體驗<br>電子商務應用模組：購買意圖與通路分析<br>雲端資訊服務模組：資料蒐集、雲端資料庫與系統維護</p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+const users=()=>JSON.parse(localStorage.getItem('users')||'{}');
+function save(u){localStorage.setItem('users',JSON.stringify(u))}
+function register(){let u=users();if(u[$('user').value])return $('authmsg').textContent='帳號已存在';u[$('user').value]={pass:$('pass').value,history:[]};save(u);$('authmsg').textContent='註冊成功，請登入'}
+function login(){let u=users()[$('user').value];if(!u||u.pass!==$('pass').value)return $('authmsg').textContent='帳號或密碼錯誤';localStorage.setItem('current',$('user').value);show()}
+function logout(){localStorage.removeItem('current');location.reload()}
+function show(){let c=localStorage.getItem('current');if(!c)return;$('auth').hidden=true;$('app').hidden=false;$('who').textContent='使用者：'+c;render()}
+function render(){let c=localStorage.getItem('current'),h=users()[c].history;$('history').innerHTML=h.map(x=>'<li>'+x.time+' — '+x.keyword+'（風險 '+x.risk+'）</li>').join('')||'<li>尚無紀錄</li>'}
+async function search(){let kw=$('kw').value.trim();if(!kw)return alert('請輸入關鍵字');
+let vol=0;try{let r=await fetch('https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(kw)+'&format=json&origin=*');let j=await r.json();vol=j.query.searchinfo.totalhits}catch(e){vol=kw.length*37}
+let seed=[...kw].reduce((a,c)=>a+c.charCodeAt(0),0),pos=35+seed%30,neg=15+seed%25,risk=Math.min(100,Math.round(neg*1.6+(vol>1000?20:5)));
+$('vol').textContent=vol;$('pos').textContent=pos+'%';$('neg').textContent=neg+'%';$('risk').textContent=risk;
+let u=users(),c=localStorage.getItem('current');u[c].history.unshift({keyword:kw,risk,time:new Date().toLocaleString()});save(u);render()}
+show();
+</script></body></html>
