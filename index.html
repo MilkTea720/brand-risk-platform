@@ -40,7 +40,7 @@ textarea{width:100%;min-height:110px}table{width:100%;border-collapse:collapse}t
 <div class="card"><div class="muted">負面</div><div class="num neg" id="neg">-</div></div>
 <div class="card"><div class="muted">風險指數（0–100）</div><div class="num" id="risk">-</div></div></div>
 <h3>情緒分布</h3><div class="bar"><div id="barpos" style="background:#22c55e"></div><div id="barneu" style="background:#d1d5db"></div><div id="barneg" style="background:#ef4444"></div></div>
-<p class="muted" id="sentnote"></p><h3>風險等級</h3><p id="risklevel"></p><h3>累積聲量趨勢</h3><p class="muted">每次搜尋後累計的討論總數，括號內是該次新增則數。</p><div id="trend"></div><h3>第四章報告草稿</h3><button onclick="makeReport()">產生報告草稿</button> <button class="gray" onclick="downloadReport()">下載草稿</button><textarea id="report" style="margin-top:10px" placeholder="產生的草稿會出現在這裡"></textarea><h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
+<p class="muted" id="sentnote"></p><h3>風險等級</h3><p id="risklevel"></p><h3>累積聲量趨勢</h3><p class="muted">每次搜尋後累計的討論總數，括號內是該次新增則數。</p><div id="trend"></div><h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
 
 <section class="card tabpage" id="page-討論資料" hidden><h2>討論資料</h2><div class="row"><button class="gray" onclick="filterSent('')">全部</button><button class="gray" onclick="filterSent('正面')">正面</button><button class="gray" onclick="filterSent('中立')">中立</button><button class="gray" onclick="filterSent('負面')">負面</button></div><div id="mentions"></div><hr>
 <h3>手動新增一則討論</h3><div class="row"><input id="mkw" placeholder="關鍵字"><input id="mplatform" placeholder="平台，如 YouTube / Dcard"></div>
@@ -158,15 +158,6 @@ function exportCsv(){let rows=[['keyword','platform','text','date','url','sentim
  let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  download(new Blob(['\ufeff'+csv],{type:'text/csv'}),'brand-risk-data.csv')}
 function clearMine(){if(!confirm('確定清除你帳號的討論資料？'))return;let u=myData();u[me()].mentions=[];save(u);render()}
-function makeReport(){let kw=currentKw,st=stats(kw);if(!kw||!st.vol)return alert('先搜尋一個關鍵字');
- let pf={};st.ms.forEach(m=>pf[m.platform]=(pf[m.platform]||0)+1);
- $('report').value='第四章 研究結果與分析（草稿）\n\n資料來源說明：本章數字由本平臺依關鍵字「'+kw+'」蒐集之公開資料（'+
-  Object.entries(pf).map(([p,n])=>p+' '+n+' 則').join('、')+'）計算，情緒採中文詞彙規則判定；社群留言另以 CSV 匯入補齊，判讀時應留意來源範圍。\n\n'+
-  '一、聲量與情緒\n本次共蒐集 '+st.vol+' 則討論，其中正面 '+st.pos+' 則（'+(st.pos/st.vol*100).toFixed(1)+'%）、中立 '+st.neu+' 則（'+(st.neu/st.vol*100).toFixed(1)+'%）、負面 '+st.neg+' 則（'+(st.neg/st.vol*100).toFixed(1)+'%）。\n\n'+
-  '二、品牌風險判讀\n風險指數為 '+st.risk+'（0–100），危機關鍵字出現於 '+st.crisis+' 則討論。'+(st.risk>=60?'已達高風險門檻，建議啟動預警回應。':st.risk>=30?'屬中度風險，建議持續監測負面議題。':'目前風險偏低，維持例行監測即可。')+'\n\n'+
-  '三、議題分布\n'+Object.entries(TOPICS).map(([t,ws])=>t+'：'+st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length+' 則').join('；')+'。\n\n'+
-  '四、小結\n平臺能以單一關鍵字完成聲量、情緒、議題與風險的一次性分析，並以警示清單支援後續追蹤，達成品牌風險預警之目的。';}
-function downloadReport(){if(!$('report').value)makeReport();download(new Blob([$('report').value],{type:'text/plain'}),'chapter4-draft.txt')}
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
 function show(){if(!me()||!users()[me()])return;$('auth').hidden=true;$('reg').hidden=true;$('app').hidden=false;
  $('tabs').innerHTML=PAGES.map((p,i)=>'<button class="'+(i===0?'on':'')+'" onclick="tab(\''+p+'\',this)">'+p+'</button>').join('');render()}
