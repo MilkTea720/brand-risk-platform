@@ -20,7 +20,6 @@ textarea{width:100%;min-height:110px}table{width:100%;border-collapse:collapse}t
 <p>還沒有帳號？<a href="#" onclick="showRegister();return false">前往註冊</a></p><p id="authmsg" class="muted"></p></section>
 
 <section class="card" id="reg" hidden><h2>註冊</h2>
-<div class="row"><input id="rname" placeholder="姓名"><select id="rmodule"><option>智慧體驗服務模組</option><option>電子商務應用模組</option><option>雲端資訊服務模組</option></select></div>
 <div class="row" style="margin-top:8px"><input id="ruser" placeholder="電子郵件（帳號）" type="email"></div>
 <div class="row" style="margin-top:8px"><input id="rpass" type="password" placeholder="密碼（至少8碼，含大小寫與數字）"><input id="rpass2" type="password" placeholder="再次輸入密碼"><button onclick="register()">註冊</button></div>
 <p>已有帳號？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="regmsg" class="muted"></p></section>
@@ -129,7 +128,7 @@ function makeAlerts(kw,st){if(!st.vol)return;let u=myData(),c=me(),a=[];
  save(u)}
 const PAGES=['總覽','討論資料','風險警示','購買意圖','資料管理','團隊與報告'];
 function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
- $('who').textContent='使用者：'+(d.name||c);$('whomodule').textContent=d.module||'';
+ $('who').textContent='使用者：'+c;$('whomodule').textContent=d.module||'';
  $('history').innerHTML=d.history.length?d.history.map((h,i)=>'<div class="item"><a href="#" onclick="rerun('+i+');return false">'+esc(h.keyword)+'</a> <span class="muted">'+esc(h.time)+'，聲量 '+h.volume+'，風險 '+h.risk+'</span> <button class="gray" onclick="delHistory('+i+')">刪除</button></div>').join(''):'<p class="muted">尚無紀錄</p>';
  let kw=currentKw||(d.history[0]&&d.history[0].keyword)||'';currentKw=kw;let st=stats(kw);
  $('ovtitle').textContent='總覽'+(kw?'：'+kw:'');$('vol').textContent=st.vol;
