@@ -87,7 +87,7 @@ function register(){let e=$('ruser').value.trim().toLowerCase(),pw=$('rpass').va
  if(!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(pw))return $('regmsg').textContent='密碼至少8碼，含大小寫英文與數字';
  if(pw!==$('rpass2').value)return $('regmsg').textContent='兩次密碼不一致';
  let u=users();if(u[e])return $('regmsg').textContent='此電子郵件已註冊，請直接登入';
- u[e]={pass:pw,name:$('rname').value.trim(),module:$('rmodule').value,history:[],mentions:[],alerts:[]};save(u);
+ u[e]={pass:pw,history:[],mentions:[],alerts:[]};save(u);
  $('regmsg').textContent='註冊成功，請返回登入';}
 function login(){let e=$('user').value.trim().toLowerCase(),u=users()[e];
  if(!u||u.pass!==$('pass').value)return $('authmsg').textContent='帳號或密碼錯誤';
