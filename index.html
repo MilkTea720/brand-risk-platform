@@ -40,7 +40,7 @@ textarea{width:100%;min-height:110px}table{width:100%;border-collapse:collapse}t
 <div class="card"><div class="muted">負面</div><div class="num neg" id="neg">-</div></div>
 <div class="card"><div class="muted">風險指數（0–100）</div><div class="num" id="risk">-</div></div></div>
 <h3>情緒分布</h3><div class="bar"><div id="barpos" style="background:#22c55e"></div><div id="barneu" style="background:#d1d5db"></div><div id="barneg" style="background:#ef4444"></div></div>
-<p class="muted" id="sentnote"></p><h3>風險等級</h3><p id="risklevel"></p><h3>搜尋聲量趨勢</h3><div id="trend"></div><h3>第四章報告草稿</h3><button onclick="makeReport()">產生報告草稿</button> <button class="gray" onclick="downloadReport()">下載草稿</button><textarea id="report" style="margin-top:10px" placeholder="產生的草稿會出現在這裡"></textarea><h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
+<p class="muted" id="sentnote"></p><h3>風險等級</h3><p id="risklevel"></p><h3>累積聲量趨勢</h3><p class="muted">每次搜尋後累計的討論總數，括號內是該次新增則數。</p><div id="trend"></div><h3>第四章報告草稿</h3><button onclick="makeReport()">產生報告草稿</button> <button class="gray" onclick="downloadReport()">下載草稿</button><textarea id="report" style="margin-top:10px" placeholder="產生的草稿會出現在這裡"></textarea><h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
 
 <section class="card tabpage" id="page-討論資料" hidden><h2>討論資料</h2><div class="row"><button class="gray" onclick="filterSent('')">全部</button><button class="gray" onclick="filterSent('正面')">正面</button><button class="gray" onclick="filterSent('中立')">中立</button><button class="gray" onclick="filterSent('負面')">負面</button></div><div id="mentions"></div><hr>
 <h3>手動新增一則討論</h3><div class="row"><input id="mkw" placeholder="關鍵字"><input id="mplatform" placeholder="平台，如 YouTube / Dcard"></div>
@@ -64,7 +64,6 @@ const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g
 const POS=['好','喜歡','推薦','滿意','優秀','成長','獲利','創新','方便','快速','便宜','優惠','支持','成功','領先','讚','開心','值得','穩定','突破'];
 const NEG=['差','爛','失望','抱怨','問題','故障','延遲','漲價','虧損','危機','爭議','投訴','退款','詐騙','倒閉','裁員','罰','違規','停電','當機','負評','生氣','不滿','風險','下跌','取消'];
 const CRISIS=['詐騙','倒閉','危機','違規','罰','投訴','退款','當機','停電','食安','外洩'];
-const BUY=['買','購買','入手','下單','價格','優惠','折扣','推薦','值得','多少錢','訂購','預購'];
 const TOPICS={'價格與優惠':['價格','優惠','折扣','便宜','漲價'],'品質與故障':['品質','故障','壞','當機','問題'],'服務與客服':['服務','客服','退款','投訴'],'成長與獲利':['成長','獲利','營收','領先'],'危機與爭議':CRISIS};
 let currentKw='';
 const users=()=>JSON.parse(localStorage.getItem('users')||'{}');
@@ -115,6 +114,8 @@ function makeAlerts(kw,st){if(!st.vol)return;let u=myData(),c=me(),a=[];
  if(st.neg/st.vol>=0.3)a.push(kw+' 負面比例 '+(st.neg/st.vol*100).toFixed(1)+'%（'+st.neg+'/'+st.vol+' 則），建議優先處理');
  if(st.crisis)a.push(kw+' 出現危機關鍵字 '+st.crisis+' 則，請查看討論資料');
  if(st.risk>=60)a.push(kw+' 風險指數 '+st.risk+'，達高風險門檻');
+ let prev=u[c].history.filter(h=>h.keyword===kw)[1];
+ if(prev&&st.vol-prev.volume>=5&&st.vol>=prev.volume*1.5)a.push(kw+' 聲量明顯增加：由 '+prev.volume+' 則增至 '+st.vol+' 則（新增 '+(st.vol-prev.volume)+' 則）');
  for(let t of a)if(!u[c].alerts.some(x=>x.text===t&&!x.closed))u[c].alerts.unshift({text:t,time:new Date().toLocaleString(),closed:false});
  save(u)}
 const PAGES=['總覽','討論資料','風險警示'];let sentFilter='';function filterSent(s){sentFilter=s;render()}
@@ -133,7 +134,7 @@ function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
  $('platforms').innerHTML=Object.entries(pf).map(([p,n])=>'<span class="tag">'+esc(p)+'：'+n+'</span>').join('')||'-';
  $('risklevel').innerHTML=st.vol?('<strong>'+(st.risk>=60?'🔴 高風險':st.risk>=30?'🟠 中度風險':'🟢 低風險')+'</strong>（指數 '+st.risk+'）'):'-';
  let hist=d.history.filter(h=>h.keyword===kw).slice(0,10).reverse(),mx=Math.max(1,...hist.map(h=>h.volume));
- $('trend').innerHTML=hist.length?hist.map(h=>'<div class="row"><span class="muted" style="min-width:150px">'+esc(h.time)+'</span><div style="flex:1;background:#e5e7eb;border-radius:99px"><div style="height:14px;border-radius:99px;background:#2563eb;width:'+Math.round(h.volume/mx*100)+'%"></div></div><span>'+h.volume+' 則</span></div>').join(''):'<p class="muted">搜尋後會累積趨勢</p>';
+ $('trend').innerHTML=hist.length?hist.map((h,i)=>{let d=i?h.volume-hist[i-1].volume:h.volume;return '<div class="row"><span class="muted" style="min-width:150px">'+esc(h.time)+'</span><div style="flex:1;background:#e5e7eb;border-radius:99px"><div style="height:14px;border-radius:99px;background:#2563eb;width:'+Math.round(h.volume/mx*100)+'%"></div></div><span>'+h.volume+' 則（新增 '+Math.max(0,d)+'）</span></div>'}).join(''):'<p class="muted">搜尋後會累積趨勢</p>';
  let shown=sentFilter?st.ms.filter(m=>m.sentiment===sentFilter):st.ms;$('mentions').innerHTML=shown.length?shown.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span> '+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div></div>').join(''):'<p class="muted">尚無資料</p>';
  $('alerts').innerHTML=d.alerts.length?d.alerts.map((a,i)=>'<div class="item">'+(a.closed?'✅ 已結案：':'⚠️ ')+esc(a.text)+' <span class="muted">'+esc(a.time)+'</span>'+(a.closed?'':' <button class="gray" onclick="closeAlert('+i+')">結案</button>')+'</div>').join(''):'<p class="muted">目前沒有警示</p>';
 }
