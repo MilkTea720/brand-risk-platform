@@ -40,15 +40,9 @@ textarea{width:100%;min-height:110px}table{width:100%;border-collapse:collapse}t
 <div class="card"><div class="muted">負面</div><div class="num neg" id="neg">-</div></div>
 <div class="card"><div class="muted">風險指數（0–100）</div><div class="num" id="risk">-</div></div></div>
 <h3>情緒分布</h3><div class="bar"><div id="barpos" style="background:#22c55e"></div><div id="barneu" style="background:#d1d5db"></div><div id="barneg" style="background:#ef4444"></div></div>
-<p class="muted" id="sentnote"></p><h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
+<p class="muted" id="sentnote"></p><h3>風險等級</h3><p id="risklevel"></p><h3>搜尋聲量趨勢</h3><div id="trend"></div><h3>第四章報告草稿</h3><button onclick="makeReport()">產生報告草稿</button> <button class="gray" onclick="downloadReport()">下載草稿</button><textarea id="report" style="margin-top:10px" placeholder="產生的草稿會出現在這裡"></textarea><h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
 
-<section class="card tabpage" id="page-討論資料" hidden><h2>討論資料</h2><div id="mentions"></div></section>
-
-<section class="card tabpage" id="page-風險警示" hidden><h2>風險警示</h2><p class="muted">負面比例過高、聲量明顯增加或出現危機關鍵字時自動產生。</p><div id="alerts"></div></section>
-
-<section class="card tabpage" id="page-購買意圖" hidden><h2>購買意圖分析（電子商務應用模組）</h2><div id="commerce"></div></section>
-
-<section class="card tabpage" id="page-資料管理" hidden><h2>資料管理（雲端資訊服務模組）</h2>
+<section class="card tabpage" id="page-討論資料" hidden><h2>討論資料</h2><div class="row"><button class="gray" onclick="filterSent('')">全部</button><button class="gray" onclick="filterSent('正面')">正面</button><button class="gray" onclick="filterSent('中立')">中立</button><button class="gray" onclick="filterSent('負面')">負面</button></div><div id="mentions"></div><hr>
 <h3>手動新增一則討論</h3><div class="row"><input id="mkw" placeholder="關鍵字"><input id="mplatform" placeholder="平台，如 YouTube / Dcard"></div>
 <div class="row" style="margin-top:8px"><textarea id="mtext" placeholder="貼上留言或討論內容"></textarea></div>
 <p><button onclick="addManual()">新增並分析情緒</button></p>
@@ -57,15 +51,12 @@ textarea{width:100%;min-height:110px}table{width:100%;border-collapse:collapse}t
 <h3>匯出與清除</h3><button class="gray" onclick="exportCsv()">匯出我的資料 CSV</button>
 <button class="gray" onclick="clearMine()">清除我的討論資料</button></section>
 
-<section class="card tabpage" id="page-團隊與報告" hidden><h2>團隊分工</h2>
-<p><strong>致理科技大學 資訊管理系 資四C</strong></p>
-<table><tr><th>模組</th><th>人數</th><th>負責內容</th></tr>
-<tr><td>智慧體驗服務模組</td><td>1 人（組長 陳胤廷）</td><td>情緒分析、風險指數、儀表板與預警體驗、第四章研究結果與分析</td></tr>
-<tr><td>電子商務應用模組</td><td>1 人</td><td>購買意圖、通路與競品分析</td></tr>
-<tr><td>雲端資訊服務模組</td><td>4 人</td><td>資料蒐集、資料庫、CSV 匯入去重與備份</td></tr></table>
-<h3>第四章報告草稿</h3><p class="muted">依目前關鍵字的實際資料產生，數字與總覽一致；資料來源限制會寫在草稿開頭。</p>
-<button onclick="makeReport()">產生報告草稿</button> <button class="gray" onclick="downloadReport()">下載草稿</button>
-<textarea id="report" style="margin-top:10px" placeholder="產生的草稿會出現在這裡"></textarea></section>
+<section class="card tabpage" id="page-風險警示" hidden><h2>風險警示</h2><p class="muted">負面比例過高、聲量明顯增加或出現危機關鍵字時自動產生。</p><div id="alerts"></div></section>
+
+
+
+
+<footer class="card muted">致理科技大學 資訊管理系 資四C 畢業專題｜智慧體驗服務模組（組長 陳胤廷）・電子商務應用模組・雲端資訊服務模組</footer>
 </div></main>
 
 <script>
@@ -112,7 +103,7 @@ async function search(){let kw=$('kw').value.trim();if(!kw)return alert('請輸�
   notes.push('全球新聞索引 '+(j.articles||[]).length+' 則');}catch(e){notes.push('新聞索引暫時無回應（有頻率限制，稍後再搜）')}
  let added=addMentions(found),st=stats(kw);
  let u=myData(),c=me();u[c].history.unshift({keyword:kw,risk:st.risk,volume:st.vol,time:new Date().toLocaleString()});save(u);
- makeAlerts(kw,st);$('searchmsg').textContent='完成：'+notes.join('、')+'；新增 '+added+' 則（重複自動略過）。Dcard/PTT/YouTube 留言請用「資料管理」CSV 匯入補齊。';
+ makeAlerts(kw,st);$('searchmsg').textContent='完成：'+notes.join('、')+'；新增 '+added+' 則（重複自動略過）。Dcard/PTT/YouTube 留言請在「討論資料」用 CSV 匯入補齊。';
  render()}
 function mine(kw){let u=myData();if(!u)return[];let all=u[me()].mentions;return kw?all.filter(m=>m.keyword===kw):all}
 function stats(kw){let ms=mine(kw),vol=ms.length,pos=ms.filter(m=>m.sentiment==='正面').length,
@@ -126,7 +117,7 @@ function makeAlerts(kw,st){if(!st.vol)return;let u=myData(),c=me(),a=[];
  if(st.risk>=60)a.push(kw+' 風險指數 '+st.risk+'，達高風險門檻');
  for(let t of a)if(!u[c].alerts.some(x=>x.text===t&&!x.closed))u[c].alerts.unshift({text:t,time:new Date().toLocaleString(),closed:false});
  save(u)}
-const PAGES=['總覽','討論資料','風險警示','購買意圖','資料管理','團隊與報告'];
+const PAGES=['總覽','討論資料','風險警示'];let sentFilter='';function filterSent(s){sentFilter=s;render()}
 function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
  $('who').textContent='使用者：'+c;$('whomodule').textContent=d.module||'';
  $('history').innerHTML=d.history.length?d.history.map((h,i)=>'<div class="item"><a href="#" onclick="rerun('+i+');return false">'+esc(h.keyword)+'</a> <span class="muted">'+esc(h.time)+'，聲量 '+h.volume+'，風險 '+h.risk+'</span> <button class="gray" onclick="delHistory('+i+')">刪除</button></div>').join(''):'<p class="muted">尚無紀錄</p>';
@@ -140,11 +131,12 @@ function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
   return '<span class="tag">'+t+'：'+n+'</span>'}).join('')||'-';
  let pf={};st.ms.forEach(m=>pf[m.platform]=(pf[m.platform]||0)+1);
  $('platforms').innerHTML=Object.entries(pf).map(([p,n])=>'<span class="tag">'+esc(p)+'：'+n+'</span>').join('')||'-';
- $('mentions').innerHTML=st.ms.length?st.ms.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span> '+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div></div>').join(''):'<p class="muted">尚無資料</p>';
+ $('risklevel').innerHTML=st.vol?('<strong>'+(st.risk>=60?'🔴 高風險':st.risk>=30?'🟠 中度風險':'🟢 低風險')+'</strong>（指數 '+st.risk+'）'):'-';
+ let hist=d.history.filter(h=>h.keyword===kw).slice(0,10).reverse(),mx=Math.max(1,...hist.map(h=>h.volume));
+ $('trend').innerHTML=hist.length?hist.map(h=>'<div class="row"><span class="muted" style="min-width:150px">'+esc(h.time)+'</span><div style="flex:1;background:#e5e7eb;border-radius:99px"><div style="height:14px;border-radius:99px;background:#2563eb;width:'+Math.round(h.volume/mx*100)+'%"></div></div><span>'+h.volume+' 則</span></div>').join(''):'<p class="muted">搜尋後會累積趨勢</p>';
+ let shown=sentFilter?st.ms.filter(m=>m.sentiment===sentFilter):st.ms;$('mentions').innerHTML=shown.length?shown.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span> '+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div></div>').join(''):'<p class="muted">尚無資料</p>';
  $('alerts').innerHTML=d.alerts.length?d.alerts.map((a,i)=>'<div class="item">'+(a.closed?'✅ 已結案：':'⚠️ ')+esc(a.text)+' <span class="muted">'+esc(a.time)+'</span>'+(a.closed?'':' <button class="gray" onclick="closeAlert('+i+')">結案</button>')+'</div>').join(''):'<p class="muted">目前沒有警示</p>';
- let buy=st.ms.filter(m=>BUY.some(w=>(m.title+m.text).includes(w)));
- $('commerce').innerHTML='<p>目前關鍵字共 '+st.vol+' 則，其中含購買意圖訊號（買、價格、優惠、推薦等）<strong>'+buy.length+' 則</strong>（'+(st.vol?(buy.length/st.vol*100).toFixed(1):0)+'%）。</p>'+
-  buy.slice(0,10).map(m=>'<div class="item">'+esc(m.title||m.text.slice(0,80))+' <span class="muted">'+esc(m.platform)+'</span></div>').join('');}
+}
 function rerun(i){let u=myData();$('kw').value=u[me()].history[i].keyword;search()}
 function delHistory(i){let u=myData();u[me()].history.splice(i,1);save(u);render()}
 function closeAlert(i){let u=myData();u[me()].alerts[i].closed=true;save(u);render()}
