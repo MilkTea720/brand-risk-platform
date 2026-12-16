@@ -1,64 +1,98 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>社群輿情分析品牌風險預警平臺</title>
+<title>輿情雷達｜社群輿情分析與品牌風險預警平臺</title>
+<meta name="description" content="輸入關鍵字，即時掌握聲量、情緒、熱門議題與品牌風險，負面升溫自動警示。">
 <style>
-body{font-family:system-ui,"Microsoft JhengHei",sans-serif;background:#f6f7f9;color:#222;margin:0}
-main{max-width:1020px;margin:auto;padding:20px}header,.card{background:#fff;padding:20px;border-radius:12px;margin-top:14px}
-input,button,textarea,select{font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{background:#2563eb;color:#fff;border:0;cursor:pointer}button.gray{background:#e5e7eb;color:#222}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input,.row textarea{flex:1}.muted{color:#666}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.num{font-size:32px;font-weight:700}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.tabs button{background:#e5e7eb;color:#222}.tabs button.on{background:#2563eb;color:#fff}
-.item{border-top:1px solid #eee;padding:10px 0}.tag{display:inline-block;background:#eef2ff;border-radius:99px;padding:2px 10px;font-size:13px;margin-right:4px}
-.pos{color:#15803d}.neg{color:#b91c1c}.bar{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden;display:flex}
-textarea{width:100%;min-height:110px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #eee;padding:8px;text-align:left}
+*{box-sizing:border-box}body{font-family:system-ui,"Microsoft JhengHei",sans-serif;background:#f4f6fa;color:#1f2430;margin:0;line-height:1.55}
+main{max-width:1040px;margin:auto;padding:20px 16px 48px}
+.hero{background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;border-radius:18px;padding:34px 28px;margin-top:8px}
+.hero h1{margin:0 0 8px;font-size:34px}.hero p{margin:0;opacity:.95;font-size:17px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:99px;padding:5px 14px;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.step{background:#fff;border-radius:14px;padding:16px}.step b{color:#2563eb}
+.card{background:#fff;padding:22px;border-radius:16px;margin-top:14px;box-shadow:0 1px 4px rgba(15,23,42,.06)}
+input,button,textarea,select{font-size:16px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px}
+button{background:#2563eb;color:#fff;border:0;cursor:pointer;font-weight:600}button:hover{background:#1d4ed8}
+button.gray{background:#e8edf5;color:#1f2430}button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:150px}
+.muted{color:#64748b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:#f8fafc;border:1px solid #e8edf5;border-radius:14px;padding:16px}.num{font-size:32px;font-weight:800}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}.tabs button{background:#e8edf5;color:#1f2430;padding:10px 22px}
+.tabs button.on{background:#2563eb;color:#fff}
+.item{border-top:1px solid #eef1f6;padding:11px 0}.tag{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:99px;padding:2px 11px;font-size:13px;margin:0 4px 4px 0}
+.pos{color:#15803d}.neg{color:#b91c1c}.bar{height:16px;background:#e5e7eb;border-radius:99px;overflow:hidden;display:flex}
+textarea{width:100%;min-height:100px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #eef1f6;padding:9px;text-align:left}
+.hot button{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;padding:6px 14px;border-radius:99px;font-weight:500}
+.cloud{line-height:2.1}.cloud span{margin-right:12px;color:#1d4ed8;font-weight:600}
+.empty{text-align:center;color:#64748b;padding:28px 10px}.empty .big{font-size:34px}
+footer{text-align:center;color:#94a3b8;font-size:13px;margin-top:28px}
+@media(max-width:640px){.hero{padding:24px 18px}.hero h1{font-size:26px}.card{padding:16px}.num{font-size:26px}.row input{min-width:100%}.row button{flex:1}.tabs button{flex:1;padding:10px 4px}}
 </style></head><body><main>
-<header><h1>社群輿情分析品牌風險預警平臺</h1><p class="muted">致理科技大學 資訊管理系 資四C 畢業專題</p></header>
+<header class="hero"><h1>輿情雷達</h1>
+<p>社群輿情分析與品牌風險預警平臺——輸入一個關鍵字，馬上看懂網路在說什麼、風向往哪走、風險有多高。</p>
+<div class="chips"><span class="chip">聲量追蹤</span><span class="chip">情緒分析</span><span class="chip">熱門議題</span><span class="chip">風險警示</span><span class="chip">雙關鍵字比較</span></div></header>
+<div class="steps">
+<div class="step"><b>1. 輸入關鍵字</b><br>公司、產品、人物或事件都可以。</div>
+<div class="step"><b>2. 即時分析</b><br>搜尋公開資料，自動算聲量、情緒與風險。</div>
+<div class="step"><b>3. 警示追蹤</b><br>負面升溫或危機字眼出現，自動提醒你處理。</div></div>
 
 <section class="card" id="auth"><h2>登入</h2>
-<div class="row"><input id="user" placeholder="電子郵件" type="email"><input id="pass" type="password" placeholder="密碼"><button onclick="login()">登入</button></div>
-<p>還沒有帳號？<a href="#" onclick="showRegister();return false">前往註冊</a></p><p id="authmsg" class="muted"></p></section>
+<div class="row"><input id="user" placeholder="電子郵件" type="email" autocomplete="email"><input id="pass" type="password" placeholder="密碼" autocomplete="current-password"><button onclick="login()">登入</button></div>
+<p>還沒有帳號？<a href="#" onclick="showRegister();return false">免費註冊</a></p><p id="authmsg" class="muted"></p></section>
 
-<section class="card" id="reg" hidden><h2>註冊</h2>
-<div class="row" style="margin-top:8px"><input id="ruser" placeholder="電子郵件（帳號）" type="email"></div>
-<div class="row" style="margin-top:8px"><input id="rpass" type="password" placeholder="密碼（至少8碼，含大小寫與數字）"><input id="rpass2" type="password" placeholder="再次輸入密碼"><button onclick="register()">註冊</button></div>
+<section class="card" id="reg" hidden><h2>註冊帳號</h2>
+<div class="row"><input id="ruser" placeholder="電子郵件（帳號）" type="email" autocomplete="email"></div>
+<div class="row" style="margin-top:8px"><input id="rpass" type="password" placeholder="密碼（至少8碼，含大小寫與數字）" autocomplete="new-password"><input id="rpass2" type="password" placeholder="再次輸入密碼" autocomplete="new-password"><button onclick="register()">註冊</button></div>
 <p>已有帳號？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="regmsg" class="muted"></p></section>
 
 <div id="app" hidden>
-<section class="card"><div class="row"><strong id="who"></strong><span class="muted" id="whomodule"></span><button class="gray" onclick="logout()">登出</button></div>
-<h2>關鍵字搜尋</h2><p class="muted">輸入公司、詞語、產品或事件，搜尋公開資料並自動分析聲量、情緒、議題與風險。搜尋結果會存進你的帳號。</p>
-<div class="row"><input id="kw" placeholder="例如：台積電、星巴克、颱風假"><button onclick="search()">搜尋分析</button></div>
+<section class="card"><div class="row"><strong id="who"></strong><span style="flex:1"></span><button class="gray" onclick="logout()">登出</button></div>
+<h2>關鍵字搜尋</h2><p class="muted">輸入公司、詞語、產品或事件，按 Enter 或搜尋分析。結果與紀錄都存在你的帳號。</p>
+<div class="row"><input id="kw" placeholder="例如：台積電、星巴克、颱風假"><button id="searchbtn" onclick="search()">搜尋分析</button></div>
+<div class="row hot" style="margin-top:10px"><span class="muted">熱門關鍵字：</span>
+<button onclick="quick('台積電')">台積電</button><button onclick="quick('星巴克')">星巴克</button><button onclick="quick('iPhone')">iPhone</button><button onclick="quick('颱風假')">颱風假</button><button onclick="quick('統一超商')">統一超商</button></div>
 <p id="searchmsg" class="muted"></p>
+<h3>雙關鍵字比較</h3><p class="muted">想知道兩個品牌或詞誰聲量高、誰風險大？輸入第二個關鍵字一起比。</p>
+<div class="row"><input id="kw2" placeholder="第二個關鍵字，例如：宏碁"><button class="gray" id="cmpbtn" onclick="compare()">比較兩個關鍵字</button></div>
+<div id="compare"></div>
 <h3>我的搜尋紀錄</h3><div id="history"></div></section>
 
 <nav class="tabs" id="tabs"></nav>
 
-<section class="card tabpage" id="page-總覽"><h2 id="ovtitle">總覽</h2>
+<section class="card tabpage" id="page-總覽"><div class="row"><h2 id="ovtitle" style="margin:0">總覽</h2><span style="flex:1"></span><button class="gray" onclick="copySummary()">複製摘要</button></div>
+<p id="copymsg" class="muted"></p>
 <div class="grid">
-<div class="card"><div class="muted">討論聲量（則）</div><div class="num" id="vol">-</div></div>
-<div class="card"><div class="muted">正面</div><div class="num pos" id="pos">-</div></div>
-<div class="card"><div class="muted">負面</div><div class="num neg" id="neg">-</div></div>
-<div class="card"><div class="muted">風險指數（0–100）</div><div class="num" id="risk">-</div></div></div>
+<div class="stat"><div class="muted">討論聲量（則）</div><div class="num" id="vol">-</div></div>
+<div class="stat"><div class="muted">正面</div><div class="num pos" id="pos">-</div></div>
+<div class="stat"><div class="muted">負面</div><div class="num neg" id="neg">-</div></div>
+<div class="stat"><div class="muted">風險指數（0–100）</div><div class="num" id="risk">-</div></div></div>
 <h3>情緒分布</h3><div class="bar"><div id="barpos" style="background:#22c55e"></div><div id="barneu" style="background:#d1d5db"></div><div id="barneg" style="background:#ef4444"></div></div>
-<p class="muted" id="sentnote"></p><h3>風險等級</h3><p id="risklevel"></p><h3>累積聲量趨勢</h3><p class="muted">每次搜尋後累計的討論總數，括號內是該次新增則數。</p><div id="trend"></div><h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
+<p class="muted" id="sentnote"></p><h3>風險等級</h3><p id="risklevel"></p>
+<h3>累積聲量趨勢</h3><p class="muted">每次搜尋後累計的討論總數，括號內是該次新增則數。</p><div id="trend"></div>
+<h3>熱門詞雲</h3><div class="cloud" id="cloud"></div>
+<h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
 
-<section class="card tabpage" id="page-討論資料" hidden><h2>討論資料</h2><div class="row"><button class="gray" onclick="filterSent('')">全部</button><button class="gray" onclick="filterSent('正面')">正面</button><button class="gray" onclick="filterSent('中立')">中立</button><button class="gray" onclick="filterSent('負面')">負面</button></div><div id="mentions"></div><hr>
+<section class="card tabpage" id="page-討論資料" hidden><h2>討論資料</h2>
+<div class="row"><button class="gray" onclick="filterSent('')">全部</button><button class="gray" onclick="filterSent('正面')">正面</button><button class="gray" onclick="filterSent('中立')">中立</button><button class="gray" onclick="filterSent('負面')">負面</button></div>
+<div id="mentions"></div><hr>
 <h3>手動新增一則討論</h3><div class="row"><input id="mkw" placeholder="關鍵字"><input id="mplatform" placeholder="平台，如 YouTube / Dcard"></div>
 <div class="row" style="margin-top:8px"><textarea id="mtext" placeholder="貼上留言或討論內容"></textarea></div>
 <p><button onclick="addManual()">新增並分析情緒</button></p>
-<h3>CSV 匯入</h3><p class="muted">欄位：keyword,platform,text,date,url（第一列標題）。重複內容會自動略過，適合匯入組員蒐集的 YouTube / Dcard 留言。</p>
-<input type="file" id="csvfile" accept=".csv"><button onclick="importCsv()">匯入 CSV</button> <span id="csvmsg" class="muted"></span>
-<h3>匯出與清除</h3><button class="gray" onclick="exportCsv()">匯出我的資料 CSV</button>
-<button class="gray" onclick="clearMine()">清除我的討論資料</button></section>
+<h3>CSV 匯入</h3><p class="muted">欄位：keyword,platform,text,date,url（第一列標題）。重複內容自動略過，適合匯入 YouTube / Dcard / PTT 留言。</p>
+<div class="row"><input type="file" id="csvfile" accept=".csv"><button onclick="importCsv()">匯入 CSV</button></div><p id="csvmsg" class="muted"></p>
+<h3>匯出與清除</h3><div class="row"><button class="gray" onclick="exportCsv()">匯出我的資料 CSV</button>
+<button class="gray" onclick="clearMine()">清除我的討論資料</button></div></section>
 
-<section class="card tabpage" id="page-風險警示" hidden><h2>風險警示</h2><p class="muted">負面比例過高、聲量明顯增加或出現危機關鍵字時自動產生。</p><div id="alerts"></div></section>
-
-
-
-
-
-</div></main>
-
+<section class="card tabpage" id="page-風險警示" hidden><h2>風險警示</h2>
+<p class="muted">負面比例、風險指數超過你設定的門檻，或聲量明顯增加、出現危機關鍵字時，自動產生警示。</p>
+<h3>警示門檻設定</h3>
+<div class="row"><label>負面比例門檻（%）<input id="thneg" type="number" min="1" max="100" style="width:90px"></label>
+<label>風險指數門檻<input id="thrisk" type="number" min="1" max="100" style="width:90px"></label>
+<button class="gray" onclick="saveThreshold()">儲存門檻</button></div><p id="thmsg" class="muted"></p>
+<div id="alerts"></div></section>
+</div>
+<footer>輿情雷達 Brand Risk Radar｜資料來自公開來源，情緒由中文詞彙規則判定，判讀請核對原文連結。</footer>
+</main>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const POS=['好','喜歡','推薦','滿意','優秀','成長','獲利','創新','方便','快速','便宜','優惠','支持','成功','領先','讚','開心','值得','穩定','突破'];
@@ -69,7 +103,7 @@ let currentKw='';
 const users=()=>JSON.parse(localStorage.getItem('users')||'{}');
 const save=u=>localStorage.setItem('users',JSON.stringify(u));
 const me=()=>localStorage.getItem('current');
-function myData(){let u=users(),c=me();if(!u[c])return null;u[c].mentions??=[];u[c].history??=[];u[c].alerts??=[];return u}
+function myData(){let u=users(),c=me();if(!u[c])return null;u[c].mentions??=[];u[c].history??=[];u[c].alerts??=[];u[c].th??={neg:30,risk:60};return u}
 function showRegister(){$('auth').hidden=true;$('reg').hidden=false}
 function showLogin(){$('reg').hidden=true;$('auth').hidden=false}
 function register(){let e=$('ruser').value.trim().toLowerCase(),pw=$('rpass').value;
@@ -77,7 +111,7 @@ function register(){let e=$('ruser').value.trim().toLowerCase(),pw=$('rpass').va
  if(!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(pw))return $('regmsg').textContent='密碼至少8碼，含大小寫英文與數字';
  if(pw!==$('rpass2').value)return $('regmsg').textContent='兩次密碼不一致';
  let u=users();if(u[e])return $('regmsg').textContent='此電子郵件已註冊，請直接登入';
- u[e]={pass:pw,history:[],mentions:[],alerts:[]};save(u);
+ u[e]={pass:pw,history:[],mentions:[],alerts:[],th:{neg:30,risk:60}};save(u);
  $('regmsg').textContent='註冊成功，請返回登入';}
 function login(){let e=$('user').value.trim().toLowerCase(),u=users()[e];
  if(!u||u.pass!==$('pass').value)return $('authmsg').textContent='帳號或密碼錯誤';
@@ -89,54 +123,91 @@ function addMentions(list){let u=myData(),c=me(),seen=new Set(u[c].mentions.map(
  for(let m of list){let k=m.keyword+'|'+m.title+'|'+m.text;if(seen.has(k))continue;seen.add(k);
   m.sentiment=sentiment(m.title+' '+m.text);m.id=Date.now()+Math.random();u[c].mentions.unshift(m);added++}
  save(u);return added}
-async function search(){let kw=$('kw').value.trim();if(!kw)return alert('請輸入關鍵字');
- currentKw=kw;$('searchmsg').textContent='搜尋中…';let found=[],notes=[];
+async function fetchKw(kw){let found=[],notes=[];
  try{let r=await fetch('https://zh.wikipedia.org/w/api.php?action=query&list=search&srlimit=20&srsearch='+encodeURIComponent(kw)+'&format=json&origin=*');
   let j=await r.json();for(let s of j.query.search)found.push({keyword:kw,platform:'維基百科',title:s.title,
    text:s.snippet.replace(/<[^>]+>/g,''),url:'https://zh.wikipedia.org/wiki/'+encodeURIComponent(s.title),date:''});
   notes.push('維基百科 '+j.query.search.length+' 則');}catch(e){notes.push('維基百科連不上')}
  try{let ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
   let r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(kw)+'&mode=ArtList&maxrecords=25&format=json&sort=DateDesc',{signal:ctl.signal});
-  let t=await r.text(),j=JSON.parse(t);
+  let j=JSON.parse(await r.text());
   for(let a of (j.articles||[]))found.push({keyword:kw,platform:a.domain||'新聞',title:a.title||'',text:'',url:a.url||'',date:(a.seendate||'').slice(0,8)});
   notes.push('全球新聞索引 '+(j.articles||[]).length+' 則');}catch(e){notes.push('新聞索引暫時無回應（有頻率限制，稍後再搜）')}
  let added=addMentions(found),st=stats(kw);
  let u=myData(),c=me();u[c].history.unshift({keyword:kw,risk:st.risk,volume:st.vol,time:new Date().toLocaleString()});save(u);
- makeAlerts(kw,st);$('searchmsg').textContent='完成：'+notes.join('、')+'；新增 '+added+' 則（重複自動略過）。Dcard/PTT/YouTube 留言請在「討論資料」用 CSV 匯入補齊。';
- render()}
+ makeAlerts(kw,st);return{added,notes,st}}
+async function search(){let kw=$('kw').value.trim();if(!kw)return alert('請輸入關鍵字');
+ currentKw=kw;let btn=$('searchbtn');btn.disabled=true;btn.textContent='搜尋中…';$('searchmsg').textContent='正在搜尋「'+kw+'」的公開討論…';
+ try{let r=await fetchKw(kw);
+  $('searchmsg').textContent='完成：'+r.notes.join('、')+'；新增 '+r.added+' 則（重複自動略過）。Dcard/PTT/YouTube 留言請在「討論資料」用 CSV 匯入補齊。';
+ }finally{btn.disabled=false;btn.textContent='搜尋分析';render()}}
+function quick(kw){$('kw').value=kw;search()}
+async function compare(){let a=$('kw').value.trim(),b=$('kw2').value.trim();
+ if(!a||!b)return alert('兩個關鍵字都要填（第一個填在上方搜尋框）');
+ let btn=$('cmpbtn');btn.disabled=true;btn.textContent='比較中…';
+ try{await fetchKw(a);await fetchKw(b);currentKw=a;
+  let x=stats(a),y=stats(b),pct=(s,n)=>s.vol?(n/s.vol*100).toFixed(1)+'%':'-';
+  $('compare').innerHTML='<table><tr><th>指標</th><th>'+esc(a)+'</th><th>'+esc(b)+'</th></tr>'+
+  '<tr><td>討論聲量</td><td>'+x.vol+' 則</td><td>'+y.vol+' 則</td></tr>'+
+  '<tr><td>正面比例</td><td>'+pct(x,x.pos)+'</td><td>'+pct(y,y.pos)+'</td></tr>'+
+  '<tr><td>負面比例</td><td>'+pct(x,x.neg)+'</td><td>'+pct(y,y.neg)+'</td></tr>'+
+  '<tr><td>危機關鍵字</td><td>'+x.crisis+' 則</td><td>'+y.crisis+' 則</td></tr>'+
+  '<tr><td>風險指數</td><td><strong>'+x.risk+'</strong></td><td><strong>'+y.risk+'</strong></td></tr></table>'+
+  '<p class="muted">結論：聲量較高的是「'+esc(x.vol>=y.vol?a:b)+'」，風險較高的是「'+esc(x.risk>=y.risk?a:b)+'」。</p>';
+ }finally{btn.disabled=false;btn.textContent='比較兩個關鍵字';render()}}
 function mine(kw){let u=myData();if(!u)return[];let all=u[me()].mentions;return kw?all.filter(m=>m.keyword===kw):all}
 function stats(kw){let ms=mine(kw),vol=ms.length,pos=ms.filter(m=>m.sentiment==='正面').length,
  neg=ms.filter(m=>m.sentiment==='負面').length,neu=vol-pos-neg;
  let crisis=ms.filter(m=>CRISIS.some(w=>(m.title+m.text).includes(w))).length;
  let risk=vol?Math.min(100,Math.round(neg/vol*70+Math.min(30,crisis*6))):0;
  return{ms,vol,pos,neg,neu,crisis,risk}}
-function makeAlerts(kw,st){if(!st.vol)return;let u=myData(),c=me(),a=[];
- if(st.neg/st.vol>=0.3)a.push(kw+' 負面比例 '+(st.neg/st.vol*100).toFixed(1)+'%（'+st.neg+'/'+st.vol+' 則），建議優先處理');
+function saveThreshold(){let u=myData(),c=me();
+ u[c].th={neg:Math.min(100,Math.max(1,+$('thneg').value||30)),risk:Math.min(100,Math.max(1,+$('thrisk').value||60))};
+ save(u);$('thmsg').textContent='已儲存：負面比例達 '+u[c].th.neg+'% 或風險指數達 '+u[c].th.risk+' 時產生警示。';render()}
+function makeAlerts(kw,st){if(!st.vol)return;let u=myData(),c=me(),th=u[c].th||{neg:30,risk:60},a=[];
+ if(st.neg/st.vol*100>=th.neg)a.push(kw+' 負面比例 '+(st.neg/st.vol*100).toFixed(1)+'%（'+st.neg+'/'+st.vol+' 則），達門檻 '+th.neg+'%，建議優先處理');
  if(st.crisis)a.push(kw+' 出現危機關鍵字 '+st.crisis+' 則，請查看討論資料');
- if(st.risk>=60)a.push(kw+' 風險指數 '+st.risk+'，達高風險門檻');
+ if(st.risk>=th.risk)a.push(kw+' 風險指數 '+st.risk+'，達門檻 '+th.risk);
  let prev=u[c].history.filter(h=>h.keyword===kw)[1];
  if(prev&&st.vol-prev.volume>=5&&st.vol>=prev.volume*1.5)a.push(kw+' 聲量明顯增加：由 '+prev.volume+' 則增至 '+st.vol+' 則（新增 '+(st.vol-prev.volume)+' 則）');
  for(let t of a)if(!u[c].alerts.some(x=>x.text===t&&!x.closed))u[c].alerts.unshift({text:t,time:new Date().toLocaleString(),closed:false});
  save(u)}
+function wordCloud(ms){let freq={},stop=new Set(['的','了','是','在','和','與','也','都','就','而','及','或','為','以','之','中','上','下','不','有','個','這','那','我','你','他','她','們','會','被','把','讓','從','到','對','於','其','並','但','若','如','可','已','將','更','最','很','還','又','再','才','只','要','沒','無']);
+ for(let m of ms){let text=(m.title+' '+m.text).replace(/[^\u4e00-\u9fffA-Za-z0-9]/g,' ');
+  for(let w of [...POS,...NEG,...CRISIS])if(text.includes(w))freq[w]=(freq[w]||0)+1;
+  for(let seg of text.split(/\s+/)){for(let i=0;i+1<seg.length;i++){let bi=seg.slice(i,i+2);
+   if(/^[\u4e00-\u9fff]{2}$/.test(bi)&&!stop.has(bi[0])&&!stop.has(bi[1]))freq[bi]=(freq[bi]||0)+1}}}
+ let top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,24);
+ if(!top.length)return '<p class="muted">尚無資料，搜尋後自動產生。</p>';
+ let mx=top[0][1];return top.map(([w,n])=>'<span style="font-size:'+(14+Math.round(n/mx*20))+'px" title="'+n+' 次">'+esc(w)+'</span>').join('')}
+async function copySummary(){let kw=currentKw,st=stats(kw);
+ if(!kw||!st.vol)return $('copymsg').textContent='先搜尋一個關鍵字再複製摘要。';
+ let txt='【輿情摘要】'+kw+'｜聲量 '+st.vol+' 則，正面 '+(st.pos/st.vol*100).toFixed(1)+'%、中立 '+(st.neu/st.vol*100).toFixed(1)+'%、負面 '+(st.neg/st.vol*100).toFixed(1)+'%｜風險指數 '+st.risk+'（'+(st.risk>=60?'高風險':st.risk>=30?'中度風險':'低風險')+'），危機關鍵字 '+st.crisis+' 則。';
+ try{await navigator.clipboard.writeText(txt);$('copymsg').textContent='已複製：'+txt}
+ catch(e){$('copymsg').textContent=txt}}
 const PAGES=['總覽','討論資料','風險警示'];let sentFilter='';function filterSent(s){sentFilter=s;render()}
+function empty(icon,msg){return '<div class="empty"><div class="big">'+icon+'</div>'+msg+'</div>'}
 function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
- $('who').textContent='使用者：'+c;$('whomodule').textContent=d.module||'';
- $('history').innerHTML=d.history.length?d.history.map((h,i)=>'<div class="item"><a href="#" onclick="rerun('+i+');return false">'+esc(h.keyword)+'</a> <span class="muted">'+esc(h.time)+'，聲量 '+h.volume+'，風險 '+h.risk+'</span> <button class="gray" onclick="delHistory('+i+')">刪除</button></div>').join(''):'<p class="muted">尚無紀錄</p>';
+ $('who').textContent='使用者：'+c;
+ $('thneg').value=d.th.neg;$('thrisk').value=d.th.risk;
+ $('history').innerHTML=d.history.length?d.history.map((h,i)=>'<div class="item"><a href="#" onclick="rerun('+i+');return false">'+esc(h.keyword)+'</a> <span class="muted">'+esc(h.time)+'，聲量 '+h.volume+'，風險 '+h.risk+'</span> <button class="gray" onclick="delHistory('+i+')">刪除</button></div>').join(''):empty('🕘','還沒有搜尋紀錄，在上方輸入關鍵字開始。');
  let kw=currentKw||(d.history[0]&&d.history[0].keyword)||'';currentKw=kw;let st=stats(kw);
  $('ovtitle').textContent='總覽'+(kw?'：'+kw:'');$('vol').textContent=st.vol;
  $('pos').textContent=st.vol?(st.pos/st.vol*100).toFixed(1)+'%':'-';
  $('neg').textContent=st.vol?(st.neg/st.vol*100).toFixed(1)+'%':'-';$('risk').textContent=st.vol?st.risk:'-';
  $('barpos').style.width=(st.vol?st.pos/st.vol*100:0)+'%';$('barneu').style.width=(st.vol?st.neu/st.vol*100:0)+'%';$('barneg').style.width=(st.vol?st.neg/st.vol*100:0)+'%';
- $('sentnote').textContent=st.vol?('正面 '+st.pos+' 則、中立 '+st.neu+' 則、負面 '+st.neg+' 則。情緒由中文詞彙規則判定，每則可在討論資料核對原文。'):'先搜尋一個關鍵字，或匯入 CSV。';
- $('topics').innerHTML=Object.entries(TOPICS).map(([t,ws])=>{let n=st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length;
-  return '<span class="tag">'+t+'：'+n+'</span>'}).join('')||'-';
+ $('sentnote').textContent=st.vol?('正面 '+st.pos+' 則、中立 '+st.neu+' 則、負面 '+st.neg+' 則。情緒由中文詞彙規則判定，每則可在討論資料核對原文。'):'先搜尋一個關鍵字，或在討論資料匯入 CSV。';
+ $('topics').innerHTML=st.vol?Object.entries(TOPICS).map(([t,ws])=>{let n=st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length;
+  return '<span class="tag">'+t+'：'+n+'</span>'}).join(''):'<p class="muted">尚無資料</p>';
  let pf={};st.ms.forEach(m=>pf[m.platform]=(pf[m.platform]||0)+1);
- $('platforms').innerHTML=Object.entries(pf).map(([p,n])=>'<span class="tag">'+esc(p)+'：'+n+'</span>').join('')||'-';
+ $('platforms').innerHTML=st.vol?Object.entries(pf).map(([p,n])=>'<span class="tag">'+esc(p)+'：'+n+'</span>').join(''):'<p class="muted">尚無資料</p>';
+ $('cloud').innerHTML=wordCloud(st.ms);
  $('risklevel').innerHTML=st.vol?('<strong>'+(st.risk>=60?'🔴 高風險':st.risk>=30?'🟠 中度風險':'🟢 低風險')+'</strong>（指數 '+st.risk+'）'):'-';
  let hist=d.history.filter(h=>h.keyword===kw).slice(0,10).reverse(),mx=Math.max(1,...hist.map(h=>h.volume));
- $('trend').innerHTML=hist.length?hist.map((h,i)=>{let d=i?h.volume-hist[i-1].volume:h.volume;return '<div class="row"><span class="muted" style="min-width:150px">'+esc(h.time)+'</span><div style="flex:1;background:#e5e7eb;border-radius:99px"><div style="height:14px;border-radius:99px;background:#2563eb;width:'+Math.round(h.volume/mx*100)+'%"></div></div><span>'+h.volume+' 則（新增 '+Math.max(0,d)+'）</span></div>'}).join(''):'<p class="muted">搜尋後會累積趨勢</p>';
- let shown=sentFilter?st.ms.filter(m=>m.sentiment===sentFilter):st.ms;$('mentions').innerHTML=shown.length?shown.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span> '+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div></div>').join(''):'<p class="muted">尚無資料</p>';
- $('alerts').innerHTML=d.alerts.length?d.alerts.map((a,i)=>'<div class="item">'+(a.closed?'✅ 已結案：':'⚠️ ')+esc(a.text)+' <span class="muted">'+esc(a.time)+'</span>'+(a.closed?'':' <button class="gray" onclick="closeAlert('+i+')">結案</button>')+'</div>').join(''):'<p class="muted">目前沒有警示</p>';
+ $('trend').innerHTML=hist.length?hist.map((h,i)=>{let dd=i?h.volume-hist[i-1].volume:h.volume;return '<div class="row"><span class="muted" style="min-width:150px">'+esc(h.time)+'</span><div style="flex:1;background:#e5e7eb;border-radius:99px"><div style="height:14px;border-radius:99px;background:#2563eb;width:'+Math.round(h.volume/mx*100)+'%"></div></div><span>'+h.volume+' 則（新增 '+Math.max(0,dd)+'）</span></div>'}).join(''):empty('📈','搜尋後會在這裡累積聲量趨勢。');
+ let shown=sentFilter?st.ms.filter(m=>m.sentiment===sentFilter):st.ms;
+ $('mentions').innerHTML=shown.length?shown.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span> '+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div></div>').join(''):empty('💬',sentFilter?'這個情緒分類目前沒有資料。':'還沒有討論資料，先搜尋關鍵字或匯入 CSV。');
+ $('alerts').innerHTML=d.alerts.length?d.alerts.map((a,i)=>'<div class="item">'+(a.closed?'✅ 已結案：':'⚠️ ')+esc(a.text)+' <span class="muted">'+esc(a.time)+'</span>'+(a.closed?'':' <button class="gray" onclick="closeAlert('+i+')">結案</button>')+'</div>').join(''):empty('🛡️','目前沒有警示，風平浪靜。');
 }
 function rerun(i){let u=myData();$('kw').value=u[me()].history[i].keyword;search()}
 function delHistory(i){let u=myData();u[me()].history.splice(i,1);save(u);render()}
@@ -162,5 +233,10 @@ function download(blob,name){let a=document.createElement('a');a.href=URL.create
 function show(){if(!me()||!users()[me()])return;$('auth').hidden=true;$('reg').hidden=true;$('app').hidden=false;
  $('tabs').innerHTML=PAGES.map((p,i)=>'<button class="'+(i===0?'on':'')+'" onclick="tab(\''+p+'\',this)">'+p+'</button>').join('');render()}
 function tab(p,btn){PAGES.forEach(x=>$('page-'+x).hidden=x!==p);document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
+ if(document.activeElement===$('kw'))search();
+ else if(document.activeElement===$('kw2'))compare();
+ else if(document.activeElement===$('pass')||document.activeElement===$('user'))login();
+ else if(document.activeElement===$('rpass2'))register()});
 show();
 </script></body></html>
