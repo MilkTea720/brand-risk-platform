@@ -26,8 +26,53 @@ textarea{width:100%;min-height:100px}table{width:100%;border-collapse:collapse}t
 .cloud{line-height:2.1}.cloud span{margin-right:12px;color:#1d4ed8;font-weight:600}
 .empty{text-align:center;color:#64748b;padding:28px 10px}.empty .big{font-size:34px}
 footer{text-align:center;color:#94a3b8;font-size:13px;margin-top:28px}
+.shell{display:flex;min-height:100vh}
+#sidebar{width:228px;flex:0 0 228px;background:#0f2040;color:#dbe7ff;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+#sidebar[hidden]{display:none}
+#sidebar .logo{font-size:24px;font-weight:800;color:#fff}
+#sidebar .slogan{font-size:11px;letter-spacing:2px;color:#8fb3e8;margin-bottom:14px}
+#sidenav{display:flex;flex-direction:column;gap:4px}
+#sidenav button{background:transparent;color:#dbe7ff;text-align:left;padding:11px 14px;border-radius:10px;font-weight:500;display:flex;align-items:center;gap:8px}
+#sidenav button:hover{background:#1a3560}
+#sidenav button.on{background:#2563eb;color:#fff}
+.badge{background:#ef4444;color:#fff;border-radius:99px;font-size:12px;padding:0 8px;margin-left:auto}
+#sidebar .sidefoot{margin-top:auto;font-size:13px;color:#8fb3e8;border-top:1px solid #24406e;padding-top:14px}
+#sidebar .sidefoot button{width:100%;margin-top:8px}
+main{flex:1;min-width:0}
+#menubtn{display:none;position:fixed;top:12px;left:12px;z-index:60;border-radius:10px;padding:9px 14px}
+.brandgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin-top:14px}
+.brandcard{border:1px solid #e8edf5;border-radius:14px;padding:16px;background:#fbfcfe}
+.avatar{width:44px;height:44px;border-radius:12px;background:#dbeafe;color:#1d4ed8;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.brandcard h3{margin:10px 0 2px;font-size:18px}.brandcard .en{color:#64748b;font-size:14px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.chartbox{background:#fbfcfe;border:1px solid #e8edf5;border-radius:14px;padding:16px}
+.rankrow{display:flex;align-items:center;gap:10px;margin:8px 0}.rankrow .lb{width:96px;flex:0 0 96px;font-size:14px}
+.rankrow .track{flex:1;background:#e8edf5;border-radius:99px;height:14px;overflow:hidden}
+.rankrow .fill{height:100%;background:#2563eb;border-radius:99px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}.filters select,.filters input{flex:1;min-width:130px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.cmpbar{margin:6px 0}.cmpbar .track{background:#e8edf5;border-radius:99px;height:16px;overflow:hidden}
+.cmpbar .fill{height:100%;border-radius:99px}
+@media(max-width:860px){
+ #sidebar{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:transform .25s;box-shadow:2px 0 18px rgba(0,0,0,.25)}
+ #sidebar.open{transform:none}
+ #menubtn{display:block}
+ main{padding-top:58px}
+}
 @media(max-width:640px){.hero{padding:24px 18px}.hero h1{font-size:26px}.card{padding:16px}.num{font-size:26px}.row input{min-width:100%}.row button{flex:1}.tabs button{flex:1;padding:10px 4px}}
-</style></head><body><main>
+</style></head><body>
+<button id="menubtn" hidden onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 選單</button>
+<div class="shell">
+<aside id="sidebar" hidden>
+<div class="logo">📡 輿情雷達</div>
+<div class="slogan">LISTEN · UNDERSTAND · ACT</div>
+<nav id="sidenav"></nav>
+<div class="sidefoot"><div id="sidewho"></div>
+<button class="gray" onclick="logout()">登出</button>
+<p>資料來自公開來源<br>即時搜尋、逐則可核對</p></div>
+</aside>
+<main>
 <header class="hero"><h1>輿情雷達</h1>
 <p>社群輿情分析與品牌風險預警平臺——輸入一個關鍵字，馬上看懂網路在說什麼、風向往哪走、風險有多高。</p>
 <div class="chips"><span class="chip">聲量追蹤</span><span class="chip">情緒分析</span><span class="chip">熱門議題</span><span class="chip">風險警示</span><span class="chip">雙關鍵字比較</span></div></header>
@@ -46,18 +91,13 @@ footer{text-align:center;color:#94a3b8;font-size:13px;margin-top:28px}
 <p>已有帳號？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="regmsg" class="muted"></p></section>
 
 <div id="app" hidden>
-<section class="card"><div class="row"><strong id="who"></strong><span style="flex:1"></span><button class="gray" onclick="logout()">登出</button></div>
-<h2>關鍵字搜尋</h2><p class="muted">輸入公司、詞語、產品或事件，按 Enter 或搜尋分析。結果與紀錄都存在你的帳號。</p>
+<section class="card"><h2 style="margin-top:0">關鍵字搜尋</h2><p class="muted">輸入公司、詞語、產品或事件，按 Enter 或搜尋分析。結果與紀錄都存在你的帳號。</p>
 <div class="row"><input id="kw" placeholder="例如：台積電、星巴克、颱風假"><button id="searchbtn" onclick="search()">搜尋分析</button></div>
 <div class="row hot" style="margin-top:10px"><span class="muted">熱門關鍵字：</span>
 <button onclick="quick('台積電')">台積電</button><button onclick="quick('星巴克')">星巴克</button><button onclick="quick('iPhone')">iPhone</button><button onclick="quick('颱風假')">颱風假</button><button onclick="quick('統一超商')">統一超商</button></div>
 <p id="searchmsg" class="muted"></p>
-<h3>雙關鍵字比較</h3><p class="muted">想知道兩個品牌或詞誰聲量高、誰風險大？輸入第二個關鍵字一起比。</p>
-<div class="row"><input id="kw2" placeholder="第二個關鍵字，例如：宏碁"><button class="gray" id="cmpbtn" onclick="compare()">比較兩個關鍵字</button></div>
-<div id="compare"></div>
 <h3>我的搜尋紀錄</h3><div id="history"></div></section>
 
-<nav class="tabs" id="tabs"></nav>
 
 <section class="card tabpage" id="page-總覽"><div class="row"><h2 id="ovtitle" style="margin:0">總覽</h2><span style="flex:1"></span><button class="gray" onclick="copySummary()">複製摘要</button></div>
 <p id="copymsg" class="muted"></p>
@@ -66,15 +106,36 @@ footer{text-align:center;color:#94a3b8;font-size:13px;margin-top:28px}
 <div class="stat"><div class="muted">正面</div><div class="num pos" id="pos">-</div></div>
 <div class="stat"><div class="muted">負面</div><div class="num neg" id="neg">-</div></div>
 <div class="stat"><div class="muted">風險指數（0–100）</div><div class="num" id="risk">-</div></div></div>
-<h3>情緒分布</h3><div class="bar"><div id="barpos" style="background:#22c55e"></div><div id="barneu" style="background:#d1d5db"></div><div id="barneg" style="background:#ef4444"></div></div>
-<p class="muted" id="sentnote"></p><h3>風險等級</h3><p id="risklevel"></p>
-<h3>累積聲量趨勢</h3><p class="muted">每次搜尋後累計的討論總數，括號內是該次新增則數。</p><div id="trend"></div>
-<h3>熱門詞雲</h3><div class="cloud" id="cloud"></div>
-<h3>熱門議題</h3><div id="topics"></div><h3>平台分布</h3><div id="platforms"></div></section>
+<div class="charts" style="margin-top:14px">
+<div class="chartbox"><h3 style="margin-top:0">情緒分布</h3><div id="donut"></div>
+<div class="legend"><span><span class="dot" style="background:#22c55e"></span>正面</span><span><span class="dot" style="background:#cbd5e1"></span>中立</span><span><span class="dot" style="background:#ef4444"></span>負面</span></div>
+<p class="muted" id="sentnote"></p></div>
+<div class="chartbox"><h3 style="margin-top:0">熱門主題排行</h3><div id="topics"></div>
+<h3>平台分布</h3><div id="platforms"></div></div>
+<div class="chartbox"><h3 style="margin-top:0">累積聲量趨勢</h3><div id="trend"></div>
+<p class="muted">每次搜尋後累計的討論總數。</p></div>
+</div>
+<h3>風險等級</h3><p id="risklevel"></p>
+<h3>熱門詞雲</h3><div class="cloud" id="cloud"></div></section>
 
-<section class="card tabpage" id="page-討論資料" hidden><h2>討論資料</h2>
-<div class="row"><button class="gray" onclick="filterSent('')">全部</button><button class="gray" onclick="filterSent('正面')">正面</button><button class="gray" onclick="filterSent('中立')">中立</button><button class="gray" onclick="filterSent('負面')">負面</button></div>
-<div id="mentions"></div><hr>
+<section class="card tabpage" id="page-品牌探索" hidden><h2 style="margin-top:0">品牌探索</h2>
+<p class="muted">挑一個品牌加入監測，按下去就直接搜尋它的真實公開討論，分析結果在總覽看。</p>
+<div class="filters"><input id="brandq" placeholder="搜尋品牌中文名、英文名或別名，如 ROG、小七" oninput="renderBrands()">
+<select id="brandind" onchange="renderBrands()"><option value="">全部產業</option><option>電子科技</option><option>汽車</option><option>零售通路</option><option>餐飲食品</option></select></div>
+<p class="muted" id="brandcount"></p><div class="brandgrid" id="brandgrid"></div></section>
+
+<section class="card tabpage" id="page-討論資料" hidden><h2 style="margin-top:0">討論資料</h2>
+<div class="filters">
+<input id="fq" placeholder="在討論內容裡搜尋" oninput="mentionPage=1;render()">
+<select id="fsource" onchange="mentionPage=1;render()"><option value="">全部來源</option></select>
+<select id="fsent" onchange="mentionPage=1;render()"><option value="">全部情緒</option><option>正面</option><option>中立</option><option>負面</option></select>
+<select id="ftopic" onchange="mentionPage=1;render()"><option value="">全部主題</option><option>價格與優惠</option><option>品質與故障</option><option>服務與客服</option><option>成長與獲利</option><option>危機與爭議</option></select>
+<select id="fsort" onchange="mentionPage=1;render()"><option value="new">最新優先</option><option value="old">最舊優先</option><option value="neg">負面優先</option><option value="pos">正面優先</option></select>
+</div>
+<p class="muted" id="mentioncount"></p>
+<div id="mentions"></div>
+<div class="pager"><button class="gray" onclick="pageMove(-1)">上一頁</button><span id="pageinfo"></span><button class="gray" onclick="pageMove(1)">下一頁</button></div>
+<hr>
 <h3>手動新增一則討論</h3><div class="row"><input id="mkw" placeholder="關鍵字"><input id="mplatform" placeholder="平台，如 YouTube / Dcard"></div>
 <div class="row" style="margin-top:8px"><textarea id="mtext" placeholder="貼上留言或討論內容"></textarea></div>
 <p><button onclick="addManual()">新增並分析情緒</button></p>
@@ -82,6 +143,11 @@ footer{text-align:center;color:#94a3b8;font-size:13px;margin-top:28px}
 <div class="row"><input type="file" id="csvfile" accept=".csv"><button onclick="importCsv()">匯入 CSV</button></div><p id="csvmsg" class="muted"></p>
 <h3>匯出與清除</h3><div class="row"><button class="gray" onclick="exportCsv()">匯出我的資料 CSV</button>
 <button class="gray" onclick="clearMine()">清除我的討論資料</button></div></section>
+
+<section class="card tabpage" id="page-品牌比較" hidden><h2 style="margin-top:0">品牌比較</h2>
+<p class="muted">輸入兩個品牌或關鍵字，兩邊都即時搜尋真實公開資料再並排比較。</p>
+<div class="row"><input id="cmpa" placeholder="第一個，例如：華碩"><input id="kw2" placeholder="第二個，例如：宏碁"><button id="cmpbtn" onclick="compare()">開始比較</button></div>
+<div id="compare" style="margin-top:14px"></div></section>
 
 <section class="card tabpage" id="page-風險警示" hidden><h2>風險警示</h2>
 <p class="muted">負面比例、風險指數超過你設定的門檻，或聲量明顯增加、出現危機關鍵字時，自動產生警示。</p>
@@ -92,14 +158,42 @@ footer{text-align:center;color:#94a3b8;font-size:13px;margin-top:28px}
 <div id="alerts"></div></section>
 </div>
 <footer>輿情雷達 Brand Risk Radar｜資料來自公開來源，情緒由中文詞彙規則判定，判讀請核對原文連結。</footer>
-</main>
+</main></div>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const POS=['好','喜歡','推薦','滿意','優秀','成長','獲利','創新','方便','快速','便宜','優惠','支持','成功','領先','讚','開心','值得','穩定','突破'];
 const NEG=['差','爛','失望','抱怨','問題','故障','延遲','漲價','虧損','危機','爭議','投訴','退款','詐騙','倒閉','裁員','罰','違規','停電','當機','負評','生氣','不滿','風險','下跌','取消'];
 const CRISIS=['詐騙','倒閉','危機','違規','罰','投訴','退款','當機','停電','食安','外洩'];
 const TOPICS={'價格與優惠':['價格','優惠','折扣','便宜','漲價'],'品質與故障':['品質','故障','壞','當機','問題'],'服務與客服':['服務','客服','退款','投訴'],'成長與獲利':['成長','獲利','營收','領先'],'危機與爭議':CRISIS};
-let currentKw='';
+let currentKw='', mentionPage=1, sourceSig='';
+const BRANDS=[
+['華碩','ASUS','ROG、華碩電腦','電子科技'],['宏碁','Acer','Predator、宏碁電腦','電子科技'],
+['台積電','TSMC','護國神山','電子科技'],['蘋果','Apple','iPhone、Mac','電子科技'],
+['三星','Samsung','Galaxy','電子科技'],['微星','MSI','微星科技','電子科技'],
+['小米','Xiaomi','紅米','電子科技'],['索尼','Sony','PlayStation、PS5','電子科技'],
+['豐田','Toyota','和泰','汽車'],['特斯拉','Tesla','Model Y','汽車'],
+['本田','Honda','Honda Taiwan','汽車'],['寶馬','BMW','BMW Taiwan','汽車'],
+['賓士','Mercedes-Benz','Mercedes','汽車'],['福特','Ford','福特六和','汽車'],
+['現代','Hyundai','Hyundai Taiwan','汽車'],
+['統一超商','7-ELEVEN','小七、7-11','零售通路'],['全家','FamilyMart','全家便利商店','零售通路'],
+['家樂福','Carrefour','量販','零售通路'],['好市多','Costco','美式賣場','零售通路'],
+['全聯','PX Mart','全聯福利中心','零售通路'],['蝦皮','Shopee','蝦皮購物','零售通路'],
+['麥當勞',"McDonald's",'麥當勞叔叔','餐飲食品'],['星巴克','Starbucks','星巴克咖啡','餐飲食品'],
+['肯德基','KFC','炸雞','餐飲食品'],['摩斯漢堡','MOS Burger','摩斯','餐飲食品'],
+['可口可樂','Coca-Cola','可樂','餐飲食品'],['路易莎','Louisa Coffee','路易莎咖啡','餐飲食品']];
+function renderBrands(){let q=($('brandq').value||'').trim().toLowerCase(),ind=$('brandind').value;
+ let list=BRANDS.filter(b=>(!ind||b[3]===ind)&&(!q||(b[0]+b[1]+b[2]).toLowerCase().includes(q)));
+ $('brandcount').textContent='找到 '+list.length+' 個品牌';
+ $('brandgrid').innerHTML=list.length?list.map(b=>{let n=mine(b[0]).length;
+  return '<div class="brandcard"><div class="avatar">'+esc(b[1].slice(0,2).toUpperCase())+'</div>'+
+  '<h3>'+esc(b[0])+'</h3><div class="en">'+esc(b[1])+'｜別名：'+esc(b[2])+'</div>'+
+  '<p><span class="tag">'+esc(b[3])+'</span>'+(n?'<span class="tag">已收集 '+n+' 則</span>':'')+'</p>'+
+  '<div class="row"><button onclick="joinBrand(\''+esc(b[0])+'\')">'+(n?'再次收集':'加入並收集')+'</button>'+
+  (n?'<button class="gray" onclick="viewBrand(\''+esc(b[0])+'\')">檢視討論</button>':'')+'</div></div>'}).join('')
+ :empty('🔍','找不到符合的品牌，換個關鍵字試試，或直接在上方搜尋框輸入任意關鍵字。');}
+function joinBrand(name){$('kw').value=name;tab('總覽');search()}
+function viewBrand(name){currentKw=name;$('kw').value=name;mentionPage=1;tab('討論資料');render()}
+function pageMove(d){mentionPage+=d;render()}
 const users=()=>JSON.parse(localStorage.getItem('users')||'{}');
 const save=u=>localStorage.setItem('users',JSON.stringify(u));
 const me=()=>localStorage.getItem('current');
@@ -142,19 +236,22 @@ async function search(){let kw=$('kw').value.trim();if(!kw)return alert('請輸�
   $('searchmsg').textContent='完成：'+r.notes.join('、')+'；新增 '+r.added+' 則（重複自動略過）。Dcard/PTT/YouTube 留言請在「討論資料」用 CSV 匯入補齊。';
  }finally{btn.disabled=false;btn.textContent='搜尋分析';render()}}
 function quick(kw){$('kw').value=kw;search()}
-async function compare(){let a=$('kw').value.trim(),b=$('kw2').value.trim();
- if(!a||!b)return alert('兩個關鍵字都要填（第一個填在上方搜尋框）');
+async function compare(){let a=$('cmpa').value.trim()||$('kw').value.trim(),b=$('kw2').value.trim();
+ if(!a||!b)return alert('兩個品牌或關鍵字都要填');
  let btn=$('cmpbtn');btn.disabled=true;btn.textContent='比較中…';
  try{await fetchKw(a);await fetchKw(b);currentKw=a;
   let x=stats(a),y=stats(b),pct=(s,n)=>s.vol?(n/s.vol*100).toFixed(1)+'%':'-';
-  $('compare').innerHTML='<table><tr><th>指標</th><th>'+esc(a)+'</th><th>'+esc(b)+'</th></tr>'+
-  '<tr><td>討論聲量</td><td>'+x.vol+' 則</td><td>'+y.vol+' 則</td></tr>'+
-  '<tr><td>正面比例</td><td>'+pct(x,x.pos)+'</td><td>'+pct(y,y.pos)+'</td></tr>'+
-  '<tr><td>負面比例</td><td>'+pct(x,x.neg)+'</td><td>'+pct(y,y.neg)+'</td></tr>'+
-  '<tr><td>危機關鍵字</td><td>'+x.crisis+' 則</td><td>'+y.crisis+' 則</td></tr>'+
-  '<tr><td>風險指數</td><td><strong>'+x.risk+'</strong></td><td><strong>'+y.risk+'</strong></td></tr></table>'+
-  '<p class="muted">結論：聲量較高的是「'+esc(x.vol>=y.vol?a:b)+'」，風險較高的是「'+esc(x.risk>=y.risk?a:b)+'」。</p>';
- }finally{btn.disabled=false;btn.textContent='比較兩個關鍵字';render()}}
+  let bar=(label,va,vb,max,unit,color)=>'<h4 style="margin:14px 0 4px">'+label+'</h4>'+
+   [[a,va,'#2563eb'],[b,vb,'#f59e0b']].map(([n,v,c])=>'<div class="cmpbar"><div class="row" style="justify-content:space-between"><span>'+esc(n)+'</span><strong>'+v+unit+'</strong></div><div class="track"><div class="fill" style="background:'+c+';width:'+(max?Math.round(v/max*100):0)+'%"></div></div></div>').join('');
+  let pp=s=>s.vol?+(s.pos/s.vol*100).toFixed(1):0, np=s=>s.vol?+(s.neg/s.vol*100).toFixed(1):0;
+  $('compare').innerHTML=
+   bar('討論聲量',x.vol,y.vol,Math.max(x.vol,y.vol,1),' 則')+
+   bar('正面比例',pp(x),pp(y),100,'%')+
+   bar('負面比例',np(x),np(y),100,'%')+
+   bar('危機關鍵字',x.crisis,y.crisis,Math.max(x.crisis,y.crisis,1),' 則')+
+   bar('風險指數',x.risk,y.risk,100,'')+
+   '<p class="muted">結論：聲量較高的是「'+esc(x.vol>=y.vol?a:b)+'」（'+Math.max(x.vol,y.vol)+' 則），正面比例較高的是「'+esc(pp(x)>=pp(y)?a:b)+'」，風險較高的是「'+esc(x.risk>=y.risk?a:b)+'」（指數 '+Math.max(x.risk,y.risk)+'）。</p>';
+ }finally{btn.disabled=false;btn.textContent='開始比較';render()}}
 function mine(kw){let u=myData();if(!u)return[];let all=u[me()].mentions;return kw?all.filter(m=>m.keyword===kw):all}
 function stats(kw){let ms=mine(kw),vol=ms.length,pos=ms.filter(m=>m.sentiment==='正面').length,
  neg=ms.filter(m=>m.sentiment==='負面').length,neu=vol-pos-neg;
@@ -185,28 +282,63 @@ async function copySummary(){let kw=currentKw,st=stats(kw);
  let txt='【輿情摘要】'+kw+'｜聲量 '+st.vol+' 則，正面 '+(st.pos/st.vol*100).toFixed(1)+'%、中立 '+(st.neu/st.vol*100).toFixed(1)+'%、負面 '+(st.neg/st.vol*100).toFixed(1)+'%｜風險指數 '+st.risk+'（'+(st.risk>=60?'高風險':st.risk>=30?'中度風險':'低風險')+'），危機關鍵字 '+st.crisis+' 則。';
  try{await navigator.clipboard.writeText(txt);$('copymsg').textContent='已複製：'+txt}
  catch(e){$('copymsg').textContent=txt}}
-const PAGES=['總覽','討論資料','風險警示'];let sentFilter='';function filterSent(s){sentFilter=s;render()}
+const PAGES=['總覽','品牌探索','討論資料','品牌比較','風險警示'];
+const PAGEICON={'總覽':'📊','品牌探索':'🧭','討論資料':'💬','品牌比較':'⚖️','風險警示':'🚨'};
 function empty(icon,msg){return '<div class="empty"><div class="big">'+icon+'</div>'+msg+'</div>'}
+function donutSvg(st){if(!st.vol)return empty('🍩','搜尋後這裡會出現情緒圓環圖。');
+ let C=2*Math.PI*54,segs=[[st.pos,'#22c55e'],[st.neu,'#cbd5e1'],[st.neg,'#ef4444']],off=0,out='';
+ for(let [n,col] of segs){let len=n/st.vol*C;
+  out+='<circle cx="70" cy="70" r="54" fill="none" stroke="'+col+'" stroke-width="22" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 70 70)"/>';
+  off+=len}
+ return '<svg viewBox="0 0 140 140" width="170" height="170" role="img" aria-label="情緒分布圓環圖">'+out+
+ '<text x="70" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="#1f2430">'+st.vol+'</text>'+
+ '<text x="70" y="86" text-anchor="middle" font-size="12" fill="#64748b">則討論</text></svg>'}
+function trendSvg(hist){if(!hist.length)return empty('📈','搜尋後會在這裡累積聲量趨勢。');
+ let W=320,H=130,pad=18,mx=Math.max(...hist.map(h=>h.volume),1);
+ let pts=hist.map((h,i)=>[pad+(hist.length===1?(W-2*pad)/2:i*(W-2*pad)/(hist.length-1)),H-pad-(h.volume/mx)*(H-2*pad)]);
+ let line=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+ return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="累積聲量趨勢圖">'+
+ '<polyline points="'+line+'" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>'+
+ pts.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#2563eb"><title>'+esc(hist[i].time)+'：'+hist[i].volume+' 則</title></circle>'+
+ '<text x="'+p[0]+'" y="'+(p[1]-9)+'" text-anchor="middle" font-size="11" fill="#334155">'+hist[i].volume+'</text>').join('')+'</svg>'}
 function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
- $('who').textContent='使用者：'+c;
+ $('sidewho').textContent=c;
+ let openAlerts=d.alerts.filter(a=>!a.closed).length,bdg=$('alertbadge');if(bdg){bdg.textContent=openAlerts;bdg.style.display=openAlerts?'':'none'}
  $('thneg').value=d.th.neg;$('thrisk').value=d.th.risk;
  $('history').innerHTML=d.history.length?d.history.map((h,i)=>'<div class="item"><a href="#" onclick="rerun('+i+');return false">'+esc(h.keyword)+'</a> <span class="muted">'+esc(h.time)+'，聲量 '+h.volume+'，風險 '+h.risk+'</span> <button class="gray" onclick="delHistory('+i+')">刪除</button></div>').join(''):empty('🕘','還沒有搜尋紀錄，在上方輸入關鍵字開始。');
  let kw=currentKw||(d.history[0]&&d.history[0].keyword)||'';currentKw=kw;let st=stats(kw);
  $('ovtitle').textContent='總覽'+(kw?'：'+kw:'');$('vol').textContent=st.vol;
  $('pos').textContent=st.vol?(st.pos/st.vol*100).toFixed(1)+'%':'-';
  $('neg').textContent=st.vol?(st.neg/st.vol*100).toFixed(1)+'%':'-';$('risk').textContent=st.vol?st.risk:'-';
- $('barpos').style.width=(st.vol?st.pos/st.vol*100:0)+'%';$('barneu').style.width=(st.vol?st.neu/st.vol*100:0)+'%';$('barneg').style.width=(st.vol?st.neg/st.vol*100:0)+'%';
+ $('donut').innerHTML=donutSvg(st);
  $('sentnote').textContent=st.vol?('正面 '+st.pos+' 則、中立 '+st.neu+' 則、負面 '+st.neg+' 則。情緒由中文詞彙規則判定，每則可在討論資料核對原文。'):'先搜尋一個關鍵字，或在討論資料匯入 CSV。';
- $('topics').innerHTML=st.vol?Object.entries(TOPICS).map(([t,ws])=>{let n=st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length;
-  return '<span class="tag">'+t+'：'+n+'</span>'}).join(''):'<p class="muted">尚無資料</p>';
+ let topicRows=Object.entries(TOPICS).map(([t,ws])=>[t,st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length]).sort((a,b)=>b[1]-a[1]);
+ let tmx=Math.max(1,...topicRows.map(r=>r[1]));
+ $('topics').innerHTML=st.vol?topicRows.map(([t,n])=>'<div class="rankrow"><span class="lb">'+t+'</span><div class="track"><div class="fill" style="width:'+Math.round(n/tmx*100)+'%"></div></div><strong>'+n+'</strong></div>').join(''):'<p class="muted">尚無資料</p>';
  let pf={};st.ms.forEach(m=>pf[m.platform]=(pf[m.platform]||0)+1);
  $('platforms').innerHTML=st.vol?Object.entries(pf).map(([p,n])=>'<span class="tag">'+esc(p)+'：'+n+'</span>').join(''):'<p class="muted">尚無資料</p>';
  $('cloud').innerHTML=wordCloud(st.ms);
  $('risklevel').innerHTML=st.vol?('<strong>'+(st.risk>=60?'🔴 高風險':st.risk>=30?'🟠 中度風險':'🟢 低風險')+'</strong>（指數 '+st.risk+'）'):'-';
- let hist=d.history.filter(h=>h.keyword===kw).slice(0,10).reverse(),mx=Math.max(1,...hist.map(h=>h.volume));
- $('trend').innerHTML=hist.length?hist.map((h,i)=>{let dd=i?h.volume-hist[i-1].volume:h.volume;return '<div class="row"><span class="muted" style="min-width:150px">'+esc(h.time)+'</span><div style="flex:1;background:#e5e7eb;border-radius:99px"><div style="height:14px;border-radius:99px;background:#2563eb;width:'+Math.round(h.volume/mx*100)+'%"></div></div><span>'+h.volume+' 則（新增 '+Math.max(0,dd)+'）</span></div>'}).join(''):empty('📈','搜尋後會在這裡累積聲量趨勢。');
- let shown=sentFilter?st.ms.filter(m=>m.sentiment===sentFilter):st.ms;
- $('mentions').innerHTML=shown.length?shown.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span> '+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div></div>').join(''):empty('💬',sentFilter?'這個情緒分類目前沒有資料。':'還沒有討論資料，先搜尋關鍵字或匯入 CSV。');
+ let hist=d.history.filter(h=>h.keyword===kw).slice(0,10).reverse();
+ $('trend').innerHTML=trendSvg(hist);
+ let sources=[...new Set(st.ms.map(m=>m.platform))].sort(),sig=sources.join('|');
+ if(sig!==sourceSig){sourceSig=sig;let cur=$('fsource').value;
+  $('fsource').innerHTML='<option value="">全部來源</option>'+sources.map(s=>'<option>'+esc(s)+'</option>').join('');
+  $('fsource').value=sources.includes(cur)?cur:''}
+ let fq=($('fq').value||'').trim().toLowerCase(),fs=$('fsource').value,fe=$('fsent').value,ft=$('ftopic').value,fo=$('fsort').value;
+ let shown=st.ms.filter(m=>(!fs||m.platform===fs)&&(!fe||m.sentiment===fe)&&
+  (!ft||TOPICS[ft].some(w=>(m.title+m.text).includes(w)))&&
+  (!fq||(m.title+' '+m.text).toLowerCase().includes(fq)));
+ if(fo==='old')shown=[...shown].reverse();
+ if(fo==='neg')shown=[...shown].sort((a,b)=>(b.sentiment==='負面')-(a.sentiment==='負面'));
+ if(fo==='pos')shown=[...shown].sort((a,b)=>(b.sentiment==='正面')-(a.sentiment==='正面'));
+ let pages=Math.max(1,Math.ceil(shown.length/10));mentionPage=Math.min(Math.max(1,mentionPage),pages);
+ let pageItems=shown.slice((mentionPage-1)*10,mentionPage*10);
+ $('mentioncount').textContent=kw?('「'+kw+'」共 '+st.vol+' 則，篩選後 '+shown.length+' 則'):'';
+ $('pageinfo').textContent='第 '+mentionPage+' / '+pages+' 頁';
+ let topicTags=m=>Object.entries(TOPICS).filter(([t,ws])=>ws.some(w=>(m.title+m.text).includes(w))).map(([t])=>'<span class="tag">'+t+'</span>').join('');
+ $('mentions').innerHTML=pageItems.length?pageItems.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span>'+topicTags(m)+(m.date?'<span class="muted">'+esc(m.date)+'</span> ':'')+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div></div>').join(''):empty('💬',st.vol?'沒有符合篩選條件的討論，換個條件試試。':'還沒有討論資料，先搜尋關鍵字或匯入 CSV。');
+ renderBrands();
  $('alerts').innerHTML=d.alerts.length?d.alerts.map((a,i)=>'<div class="item">'+(a.closed?'✅ 已結案：':'⚠️ ')+esc(a.text)+' <span class="muted">'+esc(a.time)+'</span>'+(a.closed?'':' <button class="gray" onclick="closeAlert('+i+')">結案</button>')+'</div>').join(''):empty('🛡️','目前沒有警示，風平浪靜。');
 }
 function rerun(i){let u=myData();$('kw').value=u[me()].history[i].keyword;search()}
@@ -231,11 +363,14 @@ function exportCsv(){let rows=[['keyword','platform','text','date','url','sentim
 function clearMine(){if(!confirm('確定清除你帳號的討論資料？'))return;let u=myData();u[me()].mentions=[];save(u);render()}
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
 function show(){if(!me()||!users()[me()])return;$('auth').hidden=true;$('reg').hidden=true;$('app').hidden=false;
- $('tabs').innerHTML=PAGES.map((p,i)=>'<button class="'+(i===0?'on':'')+'" onclick="tab(\''+p+'\',this)">'+p+'</button>').join('');render()}
-function tab(p,btn){PAGES.forEach(x=>$('page-'+x).hidden=x!==p);document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+ $('sidebar').hidden=false;$('menubtn').hidden=false;
+ $('sidenav').innerHTML=PAGES.map((p,i)=>'<button class="'+(i===0?'on':'')+'" data-page="'+p+'" onclick="tab(\''+p+'\')">'+PAGEICON[p]+' '+p+(p==='風險警示'?'<span class="badge" id="alertbadge" style="display:none"></span>':'')+'</button>').join('');render()}
+function tab(p){PAGES.forEach(x=>$('page-'+x).hidden=x!==p);
+ document.querySelectorAll('#sidenav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
+ $('sidebar').classList.remove('open')}
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
  if(document.activeElement===$('kw'))search();
- else if(document.activeElement===$('kw2'))compare();
+ else if(document.activeElement===$('kw2')||document.activeElement===$('cmpa'))compare();
  else if(document.activeElement===$('pass')||document.activeElement===$('user'))login();
  else if(document.activeElement===$('rpass2'))register()});
 show();
