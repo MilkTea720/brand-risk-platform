@@ -59,6 +59,8 @@ button.small{padding:6px 12px;font-size:14px}
 .modalwrap{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
 .modalwrap[hidden]{display:none}
 .modal{background:#fff;border-radius:16px;padding:24px;max-width:480px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.demobanner{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 12px;margin-top:14px;font-weight:600}
+.valtable{overflow-x:auto}.valtable table{min-width:560px}.ok{color:#15803d;font-weight:700}.bad{color:#b91c1c;font-weight:700}
 .warn{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px 12px}
 #recoverystatus{margin-top:8px;line-height:1.5}
 .srcprog{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.srcprog span{background:#eef2ff;color:#3730a3;border-radius:99px;padding:3px 12px;font-size:13px}.srcprog span.fail{background:#fef2f2;color:#b91c1c}.srcprog span.done{background:#f0fdf4;color:#15803d}
@@ -98,6 +100,8 @@ button.small{padding:6px 12px;font-size:14px}
 
 <section class="card" id="auth"><h2>登入</h2>
 <div class="row"><input id="user" placeholder="電子郵件" type="email" autocomplete="email"><input id="pass" type="password" placeholder="密碼" autocomplete="current-password"><button onclick="login()">登入</button></div>
+<p><button class="gray" onclick="demoLogin()">👀 使用示範帳號體驗（不用註冊）</button></p>
+<p class="muted" style="font-size:13px">示範帳號的資料與正式帳號分開存放，適合快速體驗；要保存自己的搜尋紀錄請註冊正式帳號。</p>
 <p>還沒有帳號？<a href="#" onclick="showRegister();return false">免費註冊</a>　<a href="#" onclick="showForgot();return false">忘記密碼？</a></p>
 <p class="muted" style="font-size:13px">登不進去、想重新開始？帳號存在這個瀏覽器、沒有後台可刪，可<a href="#" onclick="clearLocalData();return false">清除本機帳號資料</a>後重新註冊。</p><p id="authmsg" class="muted"></p></section>
 
@@ -114,6 +118,7 @@ button.small{padding:6px 12px;font-size:14px}
 <p>已有帳號？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="regmsg" class="muted"></p></section>
 
 <div id="app" hidden>
+<div class="demobanner" id="demobanner" hidden>👀 示範模式：你正在用示範帳號體驗，搜尋與紀錄只存在示範帳號，與正式帳號分開；登出後註冊正式帳號即可保存自己的資料。</div>
 <section class="card"><h2 style="margin-top:0">關鍵字搜尋</h2><p class="muted">輸入公司、詞語、產品或事件，按 Enter 或搜尋分析。結果與紀錄都存在你的帳號。</p>
 <div class="row"><input id="kw" placeholder="例如：台積電、星巴克、颱風假"><button id="searchbtn" onclick="search()">搜尋分析</button></div>
 <div class="row hot" style="margin-top:10px"><span class="muted">熱門關鍵字：</span>
@@ -164,7 +169,19 @@ button.small{padding:6px 12px;font-size:14px}
 <h3>手動新增一則討論</h3><div class="row"><input id="mkw" placeholder="關鍵字"><input id="mplatform" placeholder="平台，如 YouTube / Dcard"></div>
 <div class="row" style="margin-top:8px"><textarea id="mtext" placeholder="貼上留言或討論內容"></textarea></div>
 <p><button onclick="addManual()">新增並分析情緒</button></p>
-<h3>CSV 匯入</h3><p class="muted">欄位：keyword,platform,text,date,url（第一列標題）。重複內容自動略過，適合匯入 YouTube / Dcard / PTT 留言。</p>
+<h3>社群留言 CSV 匯入（Dcard / PTT / YouTube）</h3>
+<p class="muted">本站沒有後端、也沒有 Dcard / PTT / YouTube 的公開跨域 API，所以社群留言用 CSV 匯入補齊。下載範本後，一則留言填一列，欄位為：<b>來源,作者,內容,日期,連結</b>（第一列是標題，不要刪）。匯入的留言會歸到目前搜尋的關鍵字底下，來源標籤會照「來源」欄顯示（如 Dcard、PTT、YouTube）。</p>
+<div class="row"><button class="gray" onclick="downloadCsvTemplate()">⬇ 下載 CSV 範本</button></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">怎麼把 Dcard / PTT / YouTube 留言整理成 CSV？</summary>
+<ol class="muted" style="line-height:1.9">
+<li>先在上方搜尋你要分析的關鍵字（匯入的留言會歸到這個關鍵字）。</li>
+<li>打開範本（可用 Excel / Google 試算表），一則留言一列：<b>來源</b>填 Dcard、PTT 或 YouTube；<b>作者</b>填留言者暱稱，不想填可留空；<b>內容</b>貼上留言原文；<b>日期</b>填 YYYY-MM-DD（如 2026-12-20）；<b>連結</b>貼原文網址，方便之後核對。</li>
+<li>Dcard：打開文章頁，逐則複製留言內容與留言者暱稱，連結貼文章網址。PTT：複製推文內容，作者填推文 ID，連結貼文章網址。YouTube：複製影片底下的留言，作者填頻道名稱，連結貼影片網址。</li>
+<li>內容裡有逗號或換行不用自己處理，用 Excel / Google 試算表另存成 CSV 時會自動加上引號。</li>
+<li>存檔後選下面的檔案按「匯入 CSV」。重複的留言會自動略過，匯入後可在上方用來源篩選只看 Dcard / PTT / YouTube。</li>
+<li>只匯入公開可見的留言，並遵守各平台的使用條款；不要匯入私人訊息或個資。</li>
+</ol></details>
+<p class="muted" style="font-size:13px">也相容舊格式欄位：keyword,platform,text,date,url（可多一欄 author）。</p>
 <div class="row"><input type="file" id="csvfile" accept=".csv"><button onclick="importCsv()">匯入 CSV</button></div><p id="csvmsg" class="muted"></p>
 <h3>匯出與清除</h3><div class="row"><button class="gray" onclick="exportCsv()">匯出我的資料 CSV</button>
 <button class="gray" onclick="clearMine()">清除我的討論資料</button></div></section>
@@ -187,6 +204,12 @@ button.small{padding:6px 12px;font-size:14px}
 <p class="muted" id="historycount"></p>
 <div id="history"></div>
 <div class="pager"><button class="gray" onclick="historyPageMove(-1)">上一頁</button><span id="historypageinfo"></span><button class="gray" onclick="historyPageMove(1)">下一頁</button></div></section>
+
+<section class="card tabpage" id="page-情緒模型驗證" hidden><h2 style="margin-top:0">情緒模型驗證</h2>
+<p class="muted">本站情緒判定是中英文詞彙規則（含否定翻轉與程度加權），不是機器學習模型。這裡內建一組<b>由我們人工標註的測試句</b>（正／負／中立各 12 句，含否定句、程度詞與社群口吻），按下執行後，程式會即時逐句判定並算出準確率，讓你自己核對判定方法。</p>
+<p class="warn">老實說明：這是內建標註測試集、句子是我們自己寫的，<b>不是外部驗證</b>，準確率可能高估真實社群留言的表現（反諷、雙關、沒收錄的流行語都可能判錯，測試集裡就故意放了這類難句）。數字由程式當場計算，沒有預先寫死。</p>
+<p><button onclick="runValidation()">▶ 執行驗證</button></p>
+<div id="valresult"></div></section>
 </div>
 <div class="modalwrap" id="codemodal" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="codetitle">
 <h2 id="codetitle" style="margin-top:0">請保存你的復原碼</h2>
@@ -270,6 +293,7 @@ async function register(){if(registerInFlight)return;let e=$('ruser').value.trim
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return $('regmsg').textContent='帳號必須是電子郵件';
  if(!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(pw))return $('regmsg').textContent='密碼至少8碼，含大小寫英文與數字';
  if(pw!==$('rpass2').value)return $('regmsg').textContent='兩次密碼不一致';
+ if(e===DEMO_EMAIL)return $('regmsg').textContent='此電子郵件為示範帳號保留，請換一個電子郵件註冊';
  let u=users();if(u[e])return $('regmsg').textContent='此電子郵件已註冊，請直接登入';
  registerInFlight=true;let btn=$('regbtn');btn.disabled=true;btn.textContent='註冊中…';
  try{u[e]={pass:pw,history:[],mentions:[],alerts:[],th:{neg:30,risk:60}};
@@ -280,6 +304,7 @@ async function register(){if(registerInFlight)return;let e=$('ruser').value.trim
  finally{registerInFlight=false;btn.disabled=false;btn.textContent='註冊'}}
 async function forgotReset(){let e=$('fuser').value.trim().toLowerCase(),pw=$('fpass').value,msg=t=>$('forgotmsg').textContent=t;
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return msg('請輸入正確的電子郵件帳號');
+ if(e===DEMO_EMAIL)return msg('示範帳號不用找回密碼，直接按「使用示範帳號體驗」進入即可');
  let u=users();if(!u[e])return msg('帳號不存在：這個電子郵件尚未註冊，請確認輸入或先註冊');
  if(!u[e].recoveryHash)return msg('此帳號尚未設定復原碼，無法用復原碼找回。若還記得密碼，請登入後在左側欄設定復原碼；若密碼與復原碼都沒有，因本站無後端、無法寄驗證信，只能重新註冊新帳號');
  if(!normCode($('fcode').value))return msg('請輸入復原碼');
@@ -290,11 +315,17 @@ async function forgotReset(){let e=$('fuser').value.trim().toLowerCase(),pw=$('f
  $('fcode').value='';$('fpass').value='';$('fpass2').value='';
  msg('密碼重設成功，舊復原碼已失效。請保存新復原碼，再返回登入');
  showCodeModal(code,'密碼重設成功，請保存新復原碼',{type:'login',email:e,msg:'密碼重設成功，請用新密碼登入'});}
-async function makeRecoveryCode(){let u=myData(),c=me();if(!u||!u[c])return;
+async function makeRecoveryCode(){if(isDemo())return alert('示範帳號不用設定復原碼；註冊正式帳號後才需要保存復原碼。');let u=myData(),c=me();if(!u||!u[c])return;
  if(u[c].recoveryHash&&!confirm('產生新復原碼後，舊復原碼會立即失效。確定要重設嗎？'))return;
  let code=await setRecovery(u,c);save(u);render();
  showCodeModal(code,u[c].recoveryAt?'請保存你的新復原碼':'請保存你的復原碼')}
+const DEMO_EMAIL='demo@brand-risk-radar.local';
+const isDemo=()=>me()===DEMO_EMAIL;
+function demoLogin(){let u=users();
+ if(!u[DEMO_EMAIL]){u[DEMO_EMAIL]={pass:'',demo:true,history:[],mentions:[],alerts:[],th:{neg:30,risk:60}};save(u)}
+ localStorage.setItem('current',DEMO_EMAIL);show()}
 function login(){let e=$('user').value.trim().toLowerCase(),u=users()[e];
+ if(e===DEMO_EMAIL)return $('authmsg').textContent='這是示範帳號，請直接按「使用示範帳號體驗」進入';
  if(!u||u.pass!==$('pass').value)return $('authmsg').textContent='帳號或密碼錯誤';
  localStorage.setItem('current',e);show()}
 function logout(){localStorage.removeItem('current');location.reload()}
@@ -490,8 +521,8 @@ async function copySummary(){let kw=currentKw,st=stats(kw);
  let txt='【輿情摘要】'+kw+'｜聲量 '+st.vol+' 則，正面 '+(st.pos/st.vol*100).toFixed(1)+'%、中立 '+(st.neu/st.vol*100).toFixed(1)+'%、負面 '+(st.neg/st.vol*100).toFixed(1)+'%｜風險指數 '+st.risk+'（'+(st.risk>=60?'高風險':st.risk>=30?'中度風險':'低風險')+'），危機關鍵字 '+st.crisis+' 則。';
  try{await navigator.clipboard.writeText(txt);$('copymsg').textContent='已複製：'+txt}
  catch(e){$('copymsg').textContent=txt}}
-const PAGES=['總覽','品牌探索','討論資料','品牌比較','風險警示','我的搜尋紀錄'];
-const PAGEICON={'總覽':'📊','品牌探索':'🧭','討論資料':'💬','品牌比較':'⚖️','風險警示':'🚨','我的搜尋紀錄':'🕘'};
+const PAGES=['總覽','品牌探索','討論資料','品牌比較','風險警示','我的搜尋紀錄','情緒模型驗證'];
+const PAGEICON={'總覽':'📊','品牌探索':'🧭','討論資料':'💬','品牌比較':'⚖️','風險警示':'🚨','我的搜尋紀錄':'🕘','情緒模型驗證':'🧪'};
 function empty(icon,msg){return '<div class="empty"><div class="big">'+icon+'</div>'+msg+'</div>'}
 function donutSvg(st){if(!st.vol)return empty('🍩','搜尋後這裡會出現情緒圓環圖。');
  let C=2*Math.PI*54,segs=[[st.pos,'#22c55e'],[st.neu,'#cbd5e1'],[st.neg,'#ef4444']],off=0,out='';
@@ -529,11 +560,70 @@ function exportChart(kind){let box=$(kind==='donut'?'donut':'trend'),svg=box?box
   cv.toBlob(b=>download(b,'輿情雷達-'+(currentKw||'chart').replace(/[\\/:*?"<>|]/g,'')+'-'+(kind==='donut'?'情緒分布':'聲量趨勢')+'.png'),'image/png')};
  img.onerror=()=>{URL.revokeObjectURL(url);alert('圖表匯出失敗，請再試一次。')};
  img.src=url}
+
+const SENT_TEST=[
+['這家店服務超好，店員很親切，下次還會再來！','正面'],
+['新手機非常好用，速度快又順暢，真的很推薦。','正面'],
+['價格很便宜，品質也不錯，CP值超高。','正面'],
+['客服處理很快，態度親切，問題馬上解決，滿意！','正面'],
+['這次更新改善很多，用起來更流暢了。','正面'],
+['沒什麼問題，整體表現穩定可靠。','正面'],
+['不差啦，以這個價錢來說很划算。','正面'],
+['餐點非常好吃，份量又多，值得回購。','正面'],
+['出貨速度快，包裝精美，開箱很開心。','正面'],
+['沒有故障，用了半年還是很順暢。','正面'],
+['這品牌口碑好，朋友都說讚。','正面'],
+['本來以為會踩雷，結果意外地好吃。','正面'],
+['客服態度超差，等了三天還沒回覆，真的很失望。','負面'],
+['手機用沒多久就故障，送修兩次還修不好。','負面'],
+['價格一直漲價，品質卻越來越差，不推薦。','負面'],
+['這家店非常難吃，店員態度差，再也不會來了。','負面'],
+['更新後一直當機，資料還不見，超生氣。','負面'],
+['不是很好用，操作很卡頓，常常卡住。','負面'],
+['退款等超久，客服還拒退，根本詐騙。','負面'],
+['品質差到不行，用一天就壞掉，真的很爛。','負面'],
+['沒有比較便宜，還一直漲價，越來越貴。','負面'],
+['餐點有異物，吃完肚子痛，食安問題很嚴重。','負面'],
+['廣告不實，優惠條件一堆，根本是欺騙。','負面'],
+['服務好到讓人想哭，等了一個小時還沒上菜。','負面'],
+['公司今天公布了第三季財報，營收數字和去年同期差不多。','中立'],
+['這款手機有三種顏色，螢幕是六點一吋。','中立'],
+['門市營業時間是早上十點到晚上十點。','中立'],
+['新產品預計下個月在台灣上市，售價還沒公布。','中立'],
+['這家餐廳在捷運站附近，座位大約四十個。','中立'],
+['官方表示活動將在週六舉行，地點在市政府廣場。','中立'],
+['這支影片長度十二分鐘，底下有兩百多則留言。','中立'],
+['商品規格寫著重量一百八十公克，保固一年。','中立'],
+['品牌在社群平台發文，提到下週會有新消息。','中立'],
+['這篇文章整理了過去五年的市場變化與數據。','中立'],
+['有人問這台會不會故障，我還在觀望。','中立'],
+['使用者可以在官網查詢訂單進度與出貨狀態。','中立']];
+function runValidation(){let labels=['正面','負面','中立'],conf={},per={},correct=0;
+ labels.forEach(a=>{conf[a]={};labels.forEach(b=>conf[a][b]=0);per[a]={n:0,ok:0}});
+ let rows=SENT_TEST.map(([text,label])=>{let an=analyzeSentiment(text),ok=an.label===label;
+  conf[label][an.label]++;per[label].n++;if(ok){correct++;per[label].ok++}
+  return{text,label,pred:an.label,score:an.score,hits:an.hits,ok}});
+ let total=rows.length,acc=total?correct/total*100:0;
+ let tag=l=>'<span class="tag '+(l==='正面'?'pos':l==='負面'?'neg':'')+'">'+l+'</span>';
+ $('valresult').innerHTML=
+ '<p style="font-size:20px">準確率 <strong>'+acc.toFixed(1)+'%</strong>（'+correct+' / '+total+' 句判對，程式即時計算）</p>'+
+ '<p class="muted">各類別判對率：'+labels.map(l=>l+' '+per[l].ok+'/'+per[l].n+'（'+(per[l].n?Math.round(per[l].ok/per[l].n*100):0)+'%）').join('、')+'</p>'+
+ '<h3>混淆統計（列＝人工標註，欄＝系統判定）</h3><div class="valtable"><table><tr><th></th>'+
+ labels.map(l=>'<th>判'+l+'</th>').join('')+'</tr>'+
+ labels.map(a=>'<tr><th>標註'+a+'</th>'+labels.map(b=>'<td'+(a===b?' style="font-weight:700"':'')+'>'+conf[a][b]+'</td>').join('')+'</tr>').join('')+
+ '</table></div><h3>逐句結果</h3>'+
+ rows.map(r=>'<div class="item"><span class="'+(r.ok?'ok':'bad')+'">'+(r.ok?'✓ 判對':'✗ 判錯')+'</span> '+esc(r.text)+
+  '<div class="muted" style="font-size:14px">人工標註 '+tag(r.label)+' 系統判定 '+tag(r.pred)+
+  ' 分數 '+r.score+'，判定依據：'+esc(hitsText(r))+'</div></div>').join('');
+ return{total,correct,acc:+acc.toFixed(1),conf,per}}
 function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
- $('sidewho').textContent=c;
- if(d.recoveryHash){$('recoverystatus').textContent='🔑 已設定復原碼'+(d.recoveryAt?'（'+d.recoveryAt.slice(0,10)+'）':'');
+ $('sidewho').textContent=isDemo()?'👀 示範帳號（示範模式）':c;
+ $('demobanner').hidden=!isDemo();
+ if(isDemo()){$('recoverystatus').textContent='示範模式：資料與正式帳號分開存放，不用設定復原碼。';
+  $('recoverybtn').hidden=true}
+ else if(d.recoveryHash){$('recoverybtn').hidden=false;$('recoverystatus').textContent='🔑 已設定復原碼'+(d.recoveryAt?'（'+d.recoveryAt.slice(0,10)+'）':'');
   $('recoverybtn').textContent='重設復原碼'}
- else{$('recoverystatus').textContent='⚠️ 尚未設定復原碼，忘記密碼將無法找回（無後端、不能寄驗證信），請先設定並保存。';
+ else{$('recoverybtn').hidden=false;$('recoverystatus').textContent='⚠️ 尚未設定復原碼，忘記密碼將無法找回（無後端、不能寄驗證信），請先設定並保存。';
   $('recoverybtn').textContent='設定復原碼'}
  let openAlerts=d.alerts.filter(a=>!a.closed).length,bdg=$('alertbadge');if(bdg){bdg.textContent=openAlerts;bdg.style.display=openAlerts?'':'none'}
  $('thneg').value=d.th.neg;$('thrisk').value=d.th.risk;
@@ -570,7 +660,7 @@ function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
  $('mentioncount').textContent=kw?('「'+kw+'」共 '+st.vol+' 則，篩選後 '+shown.length+' 則'):'';
  $('pageinfo').textContent='第 '+mentionPage+' / '+pages+' 頁';
  let topicTags=m=>Object.entries(TOPICS).filter(([t,ws])=>ws.some(w=>(m.title+m.text).includes(w))).map(([t])=>'<span class="tag">'+t+'</span>').join('');
- $('mentions').innerHTML=pageItems.length?pageItems.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span>'+topicTags(m)+(m.date?'<span class="muted">'+esc(m.date)+'</span> ':'')+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div>'+'<div class="muted" style="font-size:13px">判定依據：'+esc(hitsText(sentimentInfo(m)))+'（分數 '+sentimentInfo(m).score+'）</div></div>').join(''):empty('💬',st.vol?'沒有符合篩選條件的討論，換個條件試試。':'還沒有討論資料，先搜尋關鍵字或匯入 CSV。');
+ $('mentions').innerHTML=pageItems.length?pageItems.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span>'+topicTags(m)+(m.author?'<span class="muted">'+esc(m.author)+'</span> ':'')+(m.date?'<span class="muted">'+esc(m.date)+'</span> ':'')+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div>'+'<div class="muted" style="font-size:13px">判定依據：'+esc(hitsText(sentimentInfo(m)))+'（分數 '+sentimentInfo(m).score+'）</div></div>').join(''):empty('💬',st.vol?'沒有符合篩選條件的討論，換個條件試試。':'還沒有討論資料，先搜尋關鍵字或匯入 CSV。');
  renderBrands();
  $('alerts').innerHTML=d.alerts.length?d.alerts.map((a,i)=>'<div class="item">'+(a.closed?'✅ 已結案：':'⚠️ ')+esc(a.text)+' <span class="muted">'+esc(a.time)+'</span>'+(a.closed?'':' <button class="gray" onclick="closeAlert('+i+')">結案</button>')+'</div>').join(''):empty('🛡️','目前沒有警示，風平浪靜。');
 }
@@ -603,13 +693,32 @@ function parseCsv(t){let rows=[],row=[],cell='',q=false;for(let i=0;i<t.length;i
  if(q){if(ch==='"'&&t[i+1]==='"'){cell+='"';i++}else if(ch==='"')q=false;else cell+=ch}
  else if(ch==='"')q=true;else if(ch===','){row.push(cell);cell=''}else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(ch!=='\r')cell+=ch}
  if(cell||row.length){row.push(cell);rows.push(row)}return rows}
+const CSV_ALIAS={keyword:['keyword','關鍵字'],platform:['platform','來源','平台'],author:['author','作者'],
+ text:['text','內容','留言','留言內容'],date:['date','日期'],url:['url','連結','網址','link']};
+function csvFieldIndex(head){let out={};
+ for(let k in CSV_ALIAS)out[k]=head.findIndex(h=>CSV_ALIAS[k].includes(h));
+ return out}
+function downloadCsvTemplate(){
+ download(new Blob(['\ufeff來源,作者,內容,日期,連結\n'],{type:'text/csv'}),'社群留言匯入範本.csv')}
 async function importCsv(){let f=$('csvfile').files[0];if(!f)return alert('先選 CSV 檔');
- let rows=parseCsv(await f.text()),head=rows.shift().map(h=>h.trim().toLowerCase()),idx=n=>head.indexOf(n);
- let list=rows.filter(r=>r.length>2).map(r=>({keyword:r[idx('keyword')]||currentKw,platform:r[idx('platform')]||'CSV匯入',
-  title:(r[idx('text')]||'').slice(0,60),text:r[idx('text')]||'',url:r[idx('url')]||'',date:r[idx('date')]||''})).filter(m=>m.keyword&&m.text);
+ let rows=parseCsv((await f.text()).replace(/^\ufeff/,''));
+ if(!rows.length)return $('csvmsg').textContent='匯入失敗：檔案是空的';
+ let head=rows.shift().map(h=>h.trim().toLowerCase()),ix=csvFieldIndex(head);
+ if(ix.text<0)return $('csvmsg').textContent='匯入失敗：找不到「內容」欄位，請用範本格式（來源,作者,內容,日期,連結）';
+ let cell=(r,i)=>(i>=0?(r[i]||'').trim():'');
+ let kwFallback=currentKw;
+ let raw=rows.filter(r=>r.some(c=>c.trim()));
+ if(raw.some(r=>!cell(r,ix.keyword))&&!kwFallback){
+  kwFallback=(prompt('這批留言要歸到哪個關鍵字？（例如：星巴克）')||'').trim();
+  if(!kwFallback)return $('csvmsg').textContent='已取消匯入：需要先搜尋一個關鍵字，或在匯入時指定關鍵字'}
+ let list=raw.map(r=>({keyword:cell(r,ix.keyword)||kwFallback,platform:cell(r,ix.platform)||'CSV匯入',
+  author:cell(r,ix.author),title:cell(r,ix.text).slice(0,60),text:cell(r,ix.text),
+  url:cell(r,ix.url),date:cell(r,ix.date)})).filter(m=>m.keyword&&m.text);
+ if(!list.length)return $('csvmsg').textContent='匯入失敗：沒有可匯入的留言，請確認「內容」欄有填字';
  if(list[0])currentKw=list[0].keyword;let added=addMentions(list);
- $('csvmsg').textContent='匯入完成：新增 '+added+' 則，略過重複 '+(list.length-added)+' 則';makeAlerts(currentKw,stats(currentKw));render()}
-function exportCsv(){let rows=[['keyword','platform','text','date','url','sentiment','sentiment_score','sentiment_hits']].concat(mine('').map(m=>{let info=sentimentInfo(m);return[m.keyword,m.platform,m.text||m.title,m.date,m.url,m.sentiment,info.score,hitsText(info)]}));
+ $('csvmsg').textContent='匯入完成：新增 '+added+' 則到「'+currentKw+'」，略過重複 '+(list.length-added)+' 則；可在上方用來源篩選查看。';
+ makeAlerts(currentKw,stats(currentKw));render()}
+function exportCsv(){let rows=[['keyword','platform','author','text','date','url','sentiment','sentiment_score','sentiment_hits']].concat(mine('').map(m=>{let info=sentimentInfo(m);return[m.keyword,m.platform,m.author||'',m.text||m.title,m.date,m.url,m.sentiment,info.score,hitsText(info)]}));
  let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  download(new Blob(['\ufeff'+csv],{type:'text/csv'}),'brand-risk-data.csv')}
 function clearMine(){if(!confirm('確定清除你帳號的討論資料？'))return;let u=myData();u[me()].mentions=[];save(u);render()}
