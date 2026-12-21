@@ -27,8 +27,11 @@ textarea{width:100%;min-height:100px}table{width:100%;border-collapse:collapse}t
 .empty{text-align:center;color:#64748b;padding:28px 10px}.empty .big{font-size:34px}
 footer{text-align:center;color:#94a3b8;font-size:13px;margin-top:28px}
 .shell{display:flex;min-height:100vh}
-#sidebar{width:228px;flex:0 0 228px;background:#0f2040;color:#dbe7ff;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+body.has-sidebar .shell{padding-left:228px}
+#sidebar{width:228px;background:#0f2040;color:#dbe7ff;padding:22px 16px;position:fixed;left:0;top:0;bottom:0;height:100dvh;overflow-y:auto;overscroll-behavior:contain;z-index:50;display:flex;flex-direction:column;gap:6px}
+.tabpage,.tabpage h2{scroll-margin-top:24px}
 #sidebar[hidden]{display:none}
+#sidebar>*{flex-shrink:0}
 #sidebar .logo{font-size:24px;font-weight:800;color:#fff}
 #sidebar .slogan{font-size:11px;letter-spacing:2px;color:#8fb3e8;margin-bottom:14px}
 #sidenav{display:flex;flex-direction:column;gap:4px}
@@ -51,14 +54,24 @@ main{flex:1;min-width:0}
 .rankrow .fill{height:100%;background:#2563eb;border-radius:99px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}.filters select,.filters input{flex:1;min-width:130px}
+button.small{padding:6px 12px;font-size:14px}
+.codebox{font-family:ui-monospace,Consolas,monospace;font-size:26px;font-weight:800;letter-spacing:2px;background:#fff7ed;border:2px dashed #f59e0b;border-radius:12px;padding:16px;text-align:center;word-break:break-all}
+.modalwrap{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modalwrap[hidden]{display:none}
+.modal{background:#fff;border-radius:16px;padding:24px;max-width:480px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.warn{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px 12px}
+#recoverystatus{margin-top:8px;line-height:1.5}
+.srcprog{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.srcprog span{background:#eef2ff;color:#3730a3;border-radius:99px;padding:3px 12px;font-size:13px}.srcprog span.fail{background:#fef2f2;color:#b91c1c}.srcprog span.done{background:#f0fdf4;color:#15803d}
 .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .cmpbar{margin:6px 0}.cmpbar .track{background:#e8edf5;border-radius:99px;height:16px;overflow:hidden}
 .cmpbar .fill{height:100%;border-radius:99px}
 @media(max-width:860px){
- #sidebar{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:transform .25s;box-shadow:2px 0 18px rgba(0,0,0,.25)}
+ body.has-sidebar .shell{padding-left:0}
+ #sidebar{width:min(228px,85vw);transform:translateX(-100%);transition:transform .25s;box-shadow:2px 0 18px rgba(0,0,0,.25)}
  #sidebar.open{transform:none}
  #menubtn{display:block}
  main{padding-top:58px}
+ .tabpage,.tabpage h2{scroll-margin-top:72px}
 }
 @media(max-width:640px){.hero{padding:24px 18px}.hero h1{font-size:26px}.card{padding:16px}.num{font-size:26px}.row input{min-width:100%}.row button{flex:1}.tabs button{flex:1;padding:10px 4px}}
 </style></head><body>
@@ -69,6 +82,8 @@ main{flex:1;min-width:0}
 <div class="slogan">LISTEN · UNDERSTAND · ACT</div>
 <nav id="sidenav"></nav>
 <div class="sidefoot"><div id="sidewho"></div>
+<div id="recoverystatus"></div>
+<button class="gray" id="recoverybtn" onclick="makeRecoveryCode()">設定復原碼</button>
 <button class="gray" onclick="logout()">登出</button>
 <p>資料來自公開來源<br>即時搜尋、逐則可核對</p></div>
 </aside>
@@ -83,11 +98,19 @@ main{flex:1;min-width:0}
 
 <section class="card" id="auth"><h2>登入</h2>
 <div class="row"><input id="user" placeholder="電子郵件" type="email" autocomplete="email"><input id="pass" type="password" placeholder="密碼" autocomplete="current-password"><button onclick="login()">登入</button></div>
-<p>還沒有帳號？<a href="#" onclick="showRegister();return false">免費註冊</a></p><p id="authmsg" class="muted"></p></section>
+<p>還沒有帳號？<a href="#" onclick="showRegister();return false">免費註冊</a>　<a href="#" onclick="showForgot();return false">忘記密碼？</a></p>
+<p class="muted" style="font-size:13px">登不進去、想重新開始？帳號存在這個瀏覽器、沒有後台可刪，可<a href="#" onclick="clearLocalData();return false">清除本機帳號資料</a>後重新註冊。</p><p id="authmsg" class="muted"></p></section>
+
+<section class="card" id="forgot" hidden><h2>找回密碼</h2>
+<p class="warn">本站是靜態網站、沒有後端，無法寄送驗證信。請用註冊時保存的<b>復原碼</b>重設密碼；復原碼遺失就無法找回，只能重新註冊新帳號（舊帳號資料存在原瀏覽器，無法轉移）。</p>
+<div class="row"><input id="fuser" placeholder="電子郵件（帳號）" type="email" autocomplete="email"><input id="fcode" placeholder="復原碼，如 ABCD-EFGH-JKMN" autocomplete="off" style="text-transform:uppercase"></div>
+<div class="row" style="margin-top:8px"><input id="fpass" type="password" placeholder="新密碼（至少8碼，含大小寫與數字）" autocomplete="new-password"><input id="fpass2" type="password" placeholder="再次輸入新密碼" autocomplete="new-password"><button onclick="forgotReset()">重設密碼</button></div>
+<p>想起密碼了？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="forgotmsg" class="muted"></p></section>
 
 <section class="card" id="reg" hidden><h2>註冊帳號</h2>
 <div class="row"><input id="ruser" placeholder="電子郵件（帳號）" type="email" autocomplete="email"></div>
-<div class="row" style="margin-top:8px"><input id="rpass" type="password" placeholder="密碼（至少8碼，含大小寫與數字）" autocomplete="new-password"><input id="rpass2" type="password" placeholder="再次輸入密碼" autocomplete="new-password"><button onclick="register()">註冊</button></div>
+<div class="row" style="margin-top:8px"><input id="rpass" type="password" placeholder="密碼（至少8碼，含大小寫與數字）" autocomplete="new-password"><input id="rpass2" type="password" placeholder="再次輸入密碼" autocomplete="new-password"><button id="regbtn" onclick="register()">註冊</button></div>
+<p class="muted">註冊成功後會產生一組復原碼，請務必保存：本站沒有後端、無法寄驗證信，忘記密碼時只能靠復原碼找回。</p>
 <p>已有帳號？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="regmsg" class="muted"></p></section>
 
 <div id="app" hidden>
@@ -95,8 +118,10 @@ main{flex:1;min-width:0}
 <div class="row"><input id="kw" placeholder="例如：台積電、星巴克、颱風假"><button id="searchbtn" onclick="search()">搜尋分析</button></div>
 <div class="row hot" style="margin-top:10px"><span class="muted">熱門關鍵字：</span>
 <button onclick="quick('台積電')">台積電</button><button onclick="quick('星巴克')">星巴克</button><button onclick="quick('iPhone')">iPhone</button><button onclick="quick('颱風假')">颱風假</button><button onclick="quick('統一超商')">統一超商</button></div>
+<p class="muted" style="font-size:14px">資料來源：維基百科、全球新聞索引（GDELT）、Google 新聞、Hacker News、Reddit、Bluesky，全部即時抓真實公開資料，抓不到的來源會自動略過並標示；Dcard / PTT / YouTube 留言請用 CSV 匯入補齊。同關鍵字 10 分鐘內重搜會用快取。</p>
+<div class="srcprog" id="searchprog"></div>
 <p id="searchmsg" class="muted"></p>
-<h3>我的搜尋紀錄</h3><div id="history"></div></section>
+</section>
 
 
 <section class="card tabpage" id="page-總覽"><div class="row"><h2 id="ovtitle" style="margin:0">總覽</h2><span style="flex:1"></span><button class="gray" onclick="copySummary()">複製摘要</button></div>
@@ -107,12 +132,12 @@ main{flex:1;min-width:0}
 <div class="stat"><div class="muted">負面</div><div class="num neg" id="neg">-</div></div>
 <div class="stat"><div class="muted">風險指數（0–100）</div><div class="num" id="risk">-</div></div></div>
 <div class="charts" style="margin-top:14px">
-<div class="chartbox"><h3 style="margin-top:0">情緒分布</h3><div id="donut"></div>
+<div class="chartbox"><div class="row"><h3 style="margin:0">情緒分布</h3><span style="flex:1"></span><button class="gray small" onclick="exportChart('donut')">下載 PNG</button></div><div id="donut"></div>
 <div class="legend"><span><span class="dot" style="background:#22c55e"></span>正面</span><span><span class="dot" style="background:#cbd5e1"></span>中立</span><span><span class="dot" style="background:#ef4444"></span>負面</span></div>
 <p class="muted" id="sentnote"></p></div>
 <div class="chartbox"><h3 style="margin-top:0">熱門主題排行</h3><div id="topics"></div>
 <h3>平台分布</h3><div id="platforms"></div></div>
-<div class="chartbox"><h3 style="margin-top:0">累積聲量趨勢</h3><div id="trend"></div>
+<div class="chartbox"><div class="row"><h3 style="margin:0">累積聲量趨勢</h3><span style="flex:1"></span><button class="gray small" onclick="exportChart('trend')">下載 PNG</button></div><div id="trend"></div>
 <p class="muted">每次搜尋後累計的討論總數。</p></div>
 </div>
 <h3>風險等級</h3><p id="risklevel"></p>
@@ -156,16 +181,31 @@ main{flex:1;min-width:0}
 <label>風險指數門檻<input id="thrisk" type="number" min="1" max="100" style="width:90px"></label>
 <button class="gray" onclick="saveThreshold()">儲存門檻</button></div><p id="thmsg" class="muted"></p>
 <div id="alerts"></div></section>
+
+<section class="card tabpage" id="page-我的搜尋紀錄" hidden><div class="row"><h2 style="margin:0">我的搜尋紀錄</h2><span style="flex:1"></span><button class="gray" onclick="clearHistory()">清除全部紀錄</button></div>
+<p class="muted">依關鍵字分組，點分組標題可摺疊／展開；點關鍵字可重新搜尋。同一關鍵字短時間內重複搜尋只會記一筆。</p>
+<p class="muted" id="historycount"></p>
+<div id="history"></div>
+<div class="pager"><button class="gray" onclick="historyPageMove(-1)">上一頁</button><span id="historypageinfo"></span><button class="gray" onclick="historyPageMove(1)">下一頁</button></div></section>
 </div>
-<footer>輿情雷達 Brand Risk Radar｜資料來自公開來源，情緒由中文詞彙規則判定，判讀請核對原文連結。</footer>
+<div class="modalwrap" id="codemodal" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="codetitle">
+<h2 id="codetitle" style="margin-top:0">請保存你的復原碼</h2>
+<p>這是忘記密碼時唯一的找回方式。本站沒有後端、無法寄驗證信，復原碼只會顯示這一次（系統只存雜湊、不存明碼），遺失就無法找回。</p>
+<div class="codebox" id="codeshow"></div>
+<p id="codemsg" class="muted"></p>
+<div class="row"><button onclick="copyRecoveryCode()">複製復原碼</button><button class="gray" onclick="closeCodeModal()">我已保存</button></div>
+</div></div>
+<footer>輿情雷達 Brand Risk Radar｜資料來自維基百科、新聞與公開社群來源，情緒由中文詞彙規則判定（含否定與程度加權），判讀請核對原文連結。</footer>
 </main></div>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const POS=['好','喜歡','推薦','滿意','優秀','成長','獲利','創新','方便','快速','便宜','優惠','支持','成功','領先','讚','開心','值得','穩定','突破'];
-const NEG=['差','爛','失望','抱怨','問題','故障','延遲','漲價','虧損','危機','爭議','投訴','退款','詐騙','倒閉','裁員','罰','違規','停電','當機','負評','生氣','不滿','風險','下跌','取消'];
-const CRISIS=['詐騙','倒閉','危機','違規','罰','投訴','退款','當機','停電','食安','外洩'];
+const POS=['好','喜歡','推薦','滿意','優秀','成長','獲利','創新','方便','快速','便宜','優惠','支持','成功','領先','讚','開心','值得','穩定','突破','好用','好吃','好看','好評','口碑好','超值','划算','實惠','貼心','親切','舒適','安全','可靠','品質好','服務好','大受好評','熱賣','暢銷','第一名','冠軍','獲獎','肯定','信任','安心','放心','順暢','流暢','漂亮','精美','強大','厲害','滿分','五星','回購','必買','必吃','驚艷','感動','幸福','愉快','輕鬆','省錢','賺錢','上漲','創新高','新高','利多','看好','受惠','升級','改善','進步','人氣','熱門','夯','棒','優質','出色','卓越','完美','佛心','用心','細心','專業','效率高','速度快','反應快','售後好','保固好','不錯','great','excellent','love','amazing','awesome','best','good','happy','recommend','perfect','fantastic','wonderful','impressive','reliable'];
+const NEG=['差','爛','失望','抱怨','問題','故障','延遲','漲價','虧損','危機','爭議','投訴','退款','詐騙','倒閉','裁員','罰','違規','停電','當機','負評','生氣','不滿','風險','下跌','取消','難用','難吃','難看','昂貴','太貴','速度慢','太慢','緩慢','卡頓','卡住','壞掉','損壞','破損','瑕疵','客訴','退貨','拒退','態度差','服務差','品質差','不好','不佳','糟糕','差勁','低劣','劣質','黑心','食安','中毒','過期','發霉','異物','外洩','洩漏','駭客','入侵','停產','停售','下架','回收','召回','訴訟','起訴','判賠','賠償','罰款','重罰','違法','非法','造假','欺騙','誤導','廣告不實','虛標','灌水','崩盤','暴跌','大跌','虧錢','賠錢','負債','破產','歇業','停業','資遣','減薪','抗議','罷工','抵制','炎上','翻車','出包','失誤','錯誤','災情','一星','差評','避雷','踩雷','後悔','憤怒','火大','不爽','討厭','噁心','危險','不安','擔心','疑慮','質疑','批評','譴責','bad','terrible','awful','hate','worst','scam','fraud','broken','fail','failure','delay','expensive','slow','poor','disappointing','angry','complaint','lawsuit','bankrupt','crisis'];
+const CRISIS=['詐騙','倒閉','危機','違規','罰','投訴','退款','當機','停電','食安','外洩','召回','中毒','破產','炎上','抵制','訴訟'];
+const INTENSIFIERS=[['非常',2],['極其',2],['超級',2],['十分',1.5],['相當',1.5],['真的',1.5],['太',1.5],['超',1.5],['很',1.5],['有點',0.5],['稍微',0.5],['一點',0.5],['略',0.5]];
 const TOPICS={'價格與優惠':['價格','優惠','折扣','便宜','漲價'],'品質與故障':['品質','故障','壞','當機','問題'],'服務與客服':['服務','客服','退款','投訴'],'成長與獲利':['成長','獲利','營收','領先'],'危機與爭議':CRISIS};
-let currentKw='', mentionPage=1, sourceSig='';
+let currentKw='', mentionPage=1, sourceSig='', historyPage=1, searchInFlight=false, compareInFlight=false, registerInFlight=false;
+const fetchInFlight=new Map(), openHistoryGroups=new Set();let historyGroupsTouched=false;
 const BRANDS=[
 ['華碩','ASUS','ROG、華碩電腦','電子科技'],['宏碁','Acer','Predator、宏碁電腦','電子科技'],
 ['台積電','TSMC','護國神山','電子科技'],['蘋果','Apple','iPhone、Mac','電子科技'],
@@ -198,48 +238,216 @@ const users=()=>JSON.parse(localStorage.getItem('users')||'{}');
 const save=u=>localStorage.setItem('users',JSON.stringify(u));
 const me=()=>localStorage.getItem('current');
 function myData(){let u=users(),c=me();if(!u[c])return null;u[c].mentions??=[];u[c].history??=[];u[c].alerts??=[];u[c].th??={neg:30,risk:60};return u}
-function showRegister(){$('auth').hidden=true;$('reg').hidden=false}
-function showLogin(){$('reg').hidden=true;$('auth').hidden=false}
-function register(){let e=$('ruser').value.trim().toLowerCase(),pw=$('rpass').value;
+function showRegister(){$('auth').hidden=true;$('forgot').hidden=true;$('reg').hidden=false}
+function showLogin(){$('reg').hidden=true;$('forgot').hidden=true;$('auth').hidden=false}
+function showForgot(){$('auth').hidden=true;$('reg').hidden=true;$('forgot').hidden=false;$('forgotmsg').textContent=''}
+const CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function genRecoveryCode(){let a=new Uint32Array(12);crypto.getRandomValues(a);
+ let raw=[...a].map(n=>CODE_CHARS[n%CODE_CHARS.length]).join('');
+ return raw.slice(0,4)+'-'+raw.slice(4,8)+'-'+raw.slice(8,12)}
+function normCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function genSalt(){let a=new Uint8Array(16);crypto.getRandomValues(a);return[...a].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function hashCode(code,salt){let data=salt+':'+normCode(code);
+ if(crypto.subtle){let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data));
+  return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+ let h1=0xdeadbeef,h2=0x41c6ce57;
+ for(let r=0;r<1000;r++)for(let i=0;i<data.length;i++){let ch=data.charCodeAt(i);
+  h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+ return(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
+async function setRecovery(u,e){let code=genRecoveryCode(),salt=genSalt();
+ u[e].recoverySalt=salt;u[e].recoveryHash=await hashCode(code,salt);
+ u[e].recoveryAt=new Date().toISOString();return code}
+let shownCode='', codeCloseAction=null;
+function showCodeModal(code,title,afterClose){shownCode=code;codeCloseAction=afterClose||null;$('codetitle').textContent=title||'請保存你的復原碼';
+ $('codeshow').textContent=code;$('codemsg').textContent='';$('codemodal').hidden=false}
+function closeCodeModal(){$('codemodal').hidden=true;shownCode='';let act=codeCloseAction;codeCloseAction=null;
+ if(act&&act.type==='login'){showLogin();$('user').value=act.email||'';$('pass').value='';
+  $('authmsg').textContent=act.msg||'請用剛註冊的帳號登入';$('pass').focus()}}
+async function copyRecoveryCode(){try{await navigator.clipboard.writeText(shownCode);
+ $('codemsg').textContent='已複製，請貼到安全的地方保存。'}
+ catch(e){$('codemsg').textContent='複製失敗，請手動抄下上方復原碼。'}}
+async function register(){if(registerInFlight)return;let e=$('ruser').value.trim().toLowerCase(),pw=$('rpass').value;
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return $('regmsg').textContent='帳號必須是電子郵件';
  if(!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(pw))return $('regmsg').textContent='密碼至少8碼，含大小寫英文與數字';
  if(pw!==$('rpass2').value)return $('regmsg').textContent='兩次密碼不一致';
  let u=users();if(u[e])return $('regmsg').textContent='此電子郵件已註冊，請直接登入';
- u[e]={pass:pw,history:[],mentions:[],alerts:[],th:{neg:30,risk:60}};save(u);
- $('regmsg').textContent='註冊成功，請返回登入';}
+ registerInFlight=true;let btn=$('regbtn');btn.disabled=true;btn.textContent='註冊中…';
+ try{u[e]={pass:pw,history:[],mentions:[],alerts:[],th:{neg:30,risk:60}};
+ let code=await setRecovery(u,e);save(u);
+ $('rpass').value='';$('rpass2').value='';
+ $('regmsg').textContent='註冊成功，請保存復原碼後返回登入';
+ showCodeModal(code,'註冊成功，請保存你的復原碼',{type:'login',email:e,msg:'註冊成功，請用剛註冊的帳號登入'});}
+ finally{registerInFlight=false;btn.disabled=false;btn.textContent='註冊'}}
+async function forgotReset(){let e=$('fuser').value.trim().toLowerCase(),pw=$('fpass').value,msg=t=>$('forgotmsg').textContent=t;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return msg('請輸入正確的電子郵件帳號');
+ let u=users();if(!u[e])return msg('帳號不存在：這個電子郵件尚未註冊，請確認輸入或先註冊');
+ if(!u[e].recoveryHash)return msg('此帳號尚未設定復原碼，無法用復原碼找回。若還記得密碼，請登入後在左側欄設定復原碼；若密碼與復原碼都沒有，因本站無後端、無法寄驗證信，只能重新註冊新帳號');
+ if(!normCode($('fcode').value))return msg('請輸入復原碼');
+ if(await hashCode($('fcode').value,u[e].recoverySalt||'')!==u[e].recoveryHash)return msg('復原碼錯誤，請確認後再試（不分大小寫，連字號可省略）');
+ if(!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(pw))return msg('新密碼至少8碼，含大小寫英文與數字');
+ if(pw!==$('fpass2').value)return msg('兩次新密碼不一致');
+ u[e].pass=pw;let code=await setRecovery(u,e);save(u);
+ $('fcode').value='';$('fpass').value='';$('fpass2').value='';
+ msg('密碼重設成功，舊復原碼已失效。請保存新復原碼，再返回登入');
+ showCodeModal(code,'密碼重設成功，請保存新復原碼',{type:'login',email:e,msg:'密碼重設成功，請用新密碼登入'});}
+async function makeRecoveryCode(){let u=myData(),c=me();if(!u||!u[c])return;
+ if(u[c].recoveryHash&&!confirm('產生新復原碼後，舊復原碼會立即失效。確定要重設嗎？'))return;
+ let code=await setRecovery(u,c);save(u);render();
+ showCodeModal(code,u[c].recoveryAt?'請保存你的新復原碼':'請保存你的復原碼')}
 function login(){let e=$('user').value.trim().toLowerCase(),u=users()[e];
  if(!u||u.pass!==$('pass').value)return $('authmsg').textContent='帳號或密碼錯誤';
  localStorage.setItem('current',e);show()}
 function logout(){localStorage.removeItem('current');location.reload()}
-function sentiment(text){let p=POS.filter(w=>text.includes(w)).length,n=NEG.filter(w=>text.includes(w)).length;
- return p>n?'正面':n>p?'負面':'中立'}
+function clearLocalData(){
+ if(!confirm('確定要清除本機帳號資料嗎？\n\n這會刪除此瀏覽器內本站的所有帳號、搜尋紀錄、討論資料、警示與設定（包含復原碼），且無法復原。\n\n本站沒有後台，帳號只存在這個瀏覽器；清除後可用同一個電子郵件重新註冊。'))return;
+ ['users','current','searchCacheV1','searchCacheV2'].forEach(k=>localStorage.removeItem(k));
+ location.reload()}
+function analyzeSentiment(text){text=String(text||'');let lower=text.toLowerCase();
+ let lex=[...POS.map(w=>[w,1]),...NEG.map(w=>[w,-1])].sort((a,b)=>b[0].length-a[0].length);
+ let occupied=new Array(text.length).fill(false),hits=[],score=0;
+ for(let [w,pol] of lex){let lw=w.toLowerCase(),from=0;
+  while(true){let i=lower.indexOf(lw,from);if(i<0)break;from=i+lw.length;
+   let overlap=false;for(let k=i;k<i+lw.length;k++)if(occupied[k])overlap=true;
+   if(overlap)continue;
+   for(let k=i;k<i+lw.length;k++)occupied[k]=true;
+   let before=text.slice(Math.max(0,i-5),i);
+   let negated=!/^[不沒無]/.test(w)&&(/(沒有|不是|不會|不能|不要|不|沒|無|未|非|別|莫)(太|很|非常|真|那麼|這麼)?$/.test(before)||/\b(not|no|never)\s+$/i.test(before));
+   let weight=1;for(let [iw,iv] of INTENSIFIERS)if(before.endsWith(iw)){weight=iv;break}
+   let eff=pol*(negated?-1:1)*weight;score+=eff;
+   hits.push({word:w,at:i,negated:negated,weight:weight,effect:+eff.toFixed(2)});}}
+ hits.sort((a,b)=>a.at-b.at);score=+score.toFixed(2);
+ return{label:score>0.3?'正面':score<-0.3?'負面':'中立',score:score,hits:hits}}
+function sentiment(text){return analyzeSentiment(text).label}
+function mentionText(m){let t=m.title||'',x=m.text||'';return x&&t&&x.includes(t)?x:(t+' '+x)}
+function sentimentInfo(m){if(m.sentHits)return{label:m.sentiment,score:m.sentScore,hits:m.sentHits};
+ return analyzeSentiment(mentionText(m))}
+function hitsText(info){if(!info.hits||!info.hits.length)return'未命中正負詞彙';
+ return info.hits.map(h=>(h.effect>0?'＋':'－')+(h.negated?'否定＋':'')+h.word+(h.weight!==1?'×'+h.weight:'')).join('、')}
 function addMentions(list){let u=myData(),c=me(),seen=new Set(u[c].mentions.map(m=>m.keyword+'|'+m.title+'|'+m.text)),added=0;
  for(let m of list){let k=m.keyword+'|'+m.title+'|'+m.text;if(seen.has(k))continue;seen.add(k);
-  m.sentiment=sentiment(m.title+' '+m.text);m.id=Date.now()+Math.random();u[c].mentions.unshift(m);added++}
+  let an=analyzeSentiment(mentionText(m));m.sentiment=an.label;m.sentScore=an.score;m.sentHits=an.hits;m.id=Date.now()+Math.random();u[c].mentions.unshift(m);added++}
  save(u);return added}
-async function fetchKw(kw){let found=[],notes=[];
- try{let r=await fetch('https://zh.wikipedia.org/w/api.php?action=query&list=search&srlimit=20&srsearch='+encodeURIComponent(kw)+'&format=json&origin=*');
-  let j=await r.json();for(let s of j.query.search)found.push({keyword:kw,platform:'維基百科',title:s.title,
-   text:s.snippet.replace(/<[^>]+>/g,''),url:'https://zh.wikipedia.org/wiki/'+encodeURIComponent(s.title),date:''});
-  notes.push('維基百科 '+j.query.search.length+' 則');}catch(e){notes.push('維基百科連不上')}
- try{let ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
-  let r=await fetch('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(kw)+'&mode=ArtList&maxrecords=25&format=json&sort=DateDesc',{signal:ctl.signal});
-  let j=JSON.parse(await r.text());
-  for(let a of (j.articles||[]))found.push({keyword:kw,platform:a.domain||'新聞',title:a.title||'',text:'',url:a.url||'',date:(a.seendate||'').slice(0,8)});
-  notes.push('全球新聞索引 '+(j.articles||[]).length+' 則');}catch(e){notes.push('新聞索引暫時無回應（有頻率限制，稍後再搜）')}
+async function fetchT(url,ms){let ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms||15000);
+ try{return await fetch(url,{signal:ctl.signal})}catch(e){
+  if(e.name==='AbortError')throw new Error('連線逾時（'+Math.round((ms||15000)/1000)+' 秒沒回應）');
+  throw new Error('網路或瀏覽器封鎖（'+(e.message||e.name)+'）')}finally{clearTimeout(t)}}
+function httpErr(r){return new Error(r.status===429?'被對方限流（HTTP 429），稍後再試':r.status===403?'被對方拒絕（HTTP 403）':'HTTP '+r.status)}
+function jsonp(url,ms){return new Promise((resolve,reject)=>{let cb='cb'+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement('script');
+ let t=setTimeout(()=>{cleanup();reject(new Error('JSONP 逾時'))},ms||15000);
+ function cleanup(){clearTimeout(t);delete window[cb];sc.remove()}
+ window[cb]=d=>{cleanup();resolve(d)};sc.onerror=()=>{cleanup();reject(new Error('JSONP 載入失敗（可能被預覽環境封鎖）'))};
+ sc.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.head.appendChild(sc)})}
+const stripHtml=x=>String(x||'').replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&#x27;|&#39;/g,"'").replace(/&amp;/g,'&').trim();
+const SOURCES=[
+{name:'維基百科',run:async kw=>{let base='https://zh.wikipedia.org/w/api.php?action=query&list=search&srlimit=20&srsearch='+encodeURIComponent(kw)+'&format=json';let j;
+ try{let r=await fetchT(base+'&origin=*');if(!r.ok)throw httpErr(r);j=await r.json()}
+ catch(e){j=await jsonp(base)}
+ return j.query.search.map(x=>({keyword:kw,platform:'維基百科',title:x.title,text:stripHtml(x.snippet),
+  url:'https://zh.wikipedia.org/wiki/'+encodeURIComponent(x.title),date:''}))}},
+{name:'全球新聞索引',run:async kw=>{let url='https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(kw)+'&mode=ArtList&maxrecords=25&format=json&sort=DateDesc';
+ let r=await fetchT(url,20000);
+ if(r.status===429){await new Promise(res=>setTimeout(res,6000));r=await fetchT(url,20000)}
+ if(!r.ok)throw httpErr(r);let txt=await r.text(),j;
+ try{j=JSON.parse(txt)}catch(e){throw new Error('回應不是 JSON：'+txt.slice(0,60))}
+ return (j.articles||[]).map(a=>({keyword:kw,platform:a.domain||'新聞',title:a.title||'',text:'',url:a.url||'',date:(a.seendate||'').slice(0,8)}))}},
+{name:'Google 新聞',run:async kw=>{
+ let rss='https://news.google.com/rss/search?q='+encodeURIComponent(kw)+'&hl=zh-TW&gl=TW&ceid=TW:zh-Hant';
+ let bing='https://www.bing.com/news/search?q='+encodeURIComponent(kw)+'&format=rss';
+ let errs=[];
+ let viaRss2json=async(u,label)=>{let r=await fetchT('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u),20000);
+  if(!r.ok)throw httpErr(r);let j=await r.json();if(j.status!=='ok'||!(j.items||[]).length)throw new Error(label+' 無結果');
+  return j.items.slice(0,25).map(it=>{let parts=String(it.title||'').split(' - '),src=parts.length>1?parts.pop():'';
+   return{keyword:kw,platform:label,title:parts.join(' - '),text:src?('來源：'+src):'',
+    url:it.link||'',date:(it.pubDate||'').slice(0,10)}})};
+ try{return await viaRss2json(rss,'Google 新聞')}catch(e){errs.push('Google：'+e.message)}
+ try{return await viaRss2json(bing,'Bing 新聞')}catch(e){errs.push('Bing 備援：'+e.message)}
+ try{let r=await fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent(rss),20000);
+  if(!r.ok)throw httpErr(r);
+  let doc=new DOMParser().parseFromString(await r.text(),'text/xml');
+  let items=[...doc.querySelectorAll('item')].slice(0,25);
+  if(!items.length)throw new Error('proxy 回應無新聞項目');
+  return items.map(it=>{let g=t=>(it.querySelector(t)||{}).textContent||'';
+   let parts=g('title').split(' - '),src=parts.length>1?parts.pop():'';
+   return{keyword:kw,platform:'Google 新聞',title:parts.join(' - '),text:src?('來源：'+src):'',
+    url:g('link'),date:g('pubDate').slice(0,16)}})}
+ catch(e){errs.push('proxy 備援：'+e.message);throw new Error(errs.join('；'))}}},
+{name:'Hacker News',run:async kw=>{let r=await fetchT('https://hn.algolia.com/api/v1/search?query='+encodeURIComponent(kw)+'&tags=(story,comment)&hitsPerPage=20');
+ if(!r.ok)throw httpErr(r);let j=await r.json();
+ return (j.hits||[]).map(h=>({keyword:kw,platform:'Hacker News',title:h.title||h.story_title||'',
+  text:stripHtml(h.comment_text||h.story_text||'').slice(0,300),
+  url:h.url||('https://news.ycombinator.com/item?id='+h.objectID),date:(h.created_at||'').slice(0,10)}))
+  .filter(m=>m.title||m.text)}},
+{name:'Reddit',run:async kw=>{let r=await fetchT('https://www.reddit.com/search.json?q='+encodeURIComponent(kw)+'&sort=new&limit=25&raw_json=1');
+ if(!r.ok)throw httpErr(r);let j=await r.json();
+ return ((j.data||{}).children||[]).map(c=>c.data).filter(Boolean).map(d=>({keyword:kw,
+  platform:'Reddit'+(d.subreddit?' r/'+d.subreddit:''),title:d.title||'',
+  text:String(d.selftext||'').slice(0,300),url:'https://www.reddit.com'+(d.permalink||''),
+  date:d.created_utc?new Date(d.created_utc*1000).toISOString().slice(0,10):''}))}},
+{name:'Bluesky',run:async kw=>{let r=await fetchT('https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q='+encodeURIComponent(kw)+'&limit=25&sort=latest');
+ if(!r.ok)throw httpErr(r);let j=await r.json();
+ return (j.posts||[]).map(p=>{let handle=(p.author||{}).handle||'',rkey=String(p.uri||'').split('/').pop();
+  return{keyword:kw,platform:'Bluesky',title:String((p.record||{}).text||'').slice(0,80),
+   text:String((p.record||{}).text||'').slice(0,300),
+   url:handle?'https://bsky.app/profile/'+handle+'/post/'+rkey:'',
+   date:(p.indexedAt||'').slice(0,10)}}).filter(m=>m.text)}}
+];
+const CACHE_KEY='searchCacheV2',CACHE_MS=10*60*1000,HISTORY_DEDUPE_MS=60*1000;
+const normKw=kw=>String(kw||'').trim().toLowerCase();
+// 清掉既有重複紀錄：同關鍵字且同一秒（舊資料只有時間字串）或 60 秒內（新資料有 ts）只留最新一筆
+function dedupeHistory(d){let kept=[],changed=false;
+ for(let h of d.history||[]){let dup=kept.some(k=>normKw(k.keyword)===normKw(h.keyword)&&
+   ((k.ts&&h.ts&&Math.abs(k.ts-h.ts)<HISTORY_DEDUPE_MS)||(!h.ts&&k.time===h.time)));
+  if(dup){changed=true;continue}kept.push(h)}
+ if(changed)d.history=kept;return changed}
+function recordHistory(u,c,kw,st){let now=Date.now(),time=new Date(now).toLocaleString();
+ dedupeHistory(u[c]);
+ let recent=u[c].history.some(h=>normKw(h.keyword)===normKw(kw)&&
+  ((h.ts&&now-h.ts<HISTORY_DEDUPE_MS)||(!h.ts&&h.time===time)));
+ if(!recent)u[c].history.unshift({keyword:kw,risk:st.risk,volume:st.vol,time:time,ts:now});
+ save(u)}
+function readCache(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||'{}')}catch(e){return{}}}
+function fetchKw(kw,onStatus){let key=kw.trim().toLowerCase();
+ if(fetchInFlight.has(key))return fetchInFlight.get(key);
+ let job=fetchKwOnce(kw,onStatus).finally(()=>fetchInFlight.delete(key));
+ fetchInFlight.set(key,job);return job}
+async function fetchKwOnce(kw,onStatus){let key=kw.trim().toLowerCase(),cache=readCache(),hit=cache[key];
+ if(hit&&(!hit.found||!hit.found.length)){delete cache[key];hit=null}
+ if(hit&&Date.now()-hit.time<CACHE_MS){let found=hit.found.map(m=>({...m}));
+  if(onStatus)for(let src of SOURCES)if(hit.notes.some(n=>n.startsWith(src.name)))onStatus(src.name,'快取');
+  let added=addMentions(found),st=stats(kw);makeAlerts(kw,st);
+  return{added:added,notes:hit.notes.concat(['使用 10 分鐘內快取結果']),st:st,cached:true}}
+ let results=await Promise.all(SOURCES.map(async src=>{
+  if(onStatus)onStatus(src.name,'搜尋中');
+  try{let list=await src.run(kw);if(onStatus)onStatus(src.name,'完成 '+list.length+' 則');
+   return{name:src.name,list:list}}
+  catch(e){if(onStatus)onStatus(src.name,'失敗：'+e.message);
+   return{name:src.name,list:[],failed:true,reason:e.message}}}));
+ let found=results.flatMap(r=>r.list);
+ let notes=results.map(r=>r.failed?(r.name+' 失敗（'+r.reason+'）'):(r.name+' '+r.list.length+' 則'));
+ try{if(found.length)cache[key]={time:Date.now(),found:found.map(m=>({...m})),notes:notes};
+  for(let k of Object.keys(cache))if(Date.now()-cache[k].time>=CACHE_MS)delete cache[k];
+  localStorage.setItem(CACHE_KEY,JSON.stringify(cache))}catch(e){}
  let added=addMentions(found),st=stats(kw);
- let u=myData(),c=me();u[c].history.unshift({keyword:kw,risk:st.risk,volume:st.vol,time:new Date().toLocaleString()});save(u);
- makeAlerts(kw,st);return{added,notes,st}}
-async function search(){let kw=$('kw').value.trim();if(!kw)return alert('請輸入關鍵字');
- currentKw=kw;let btn=$('searchbtn');btn.disabled=true;btn.textContent='搜尋中…';$('searchmsg').textContent='正在搜尋「'+kw+'」的公開討論…';
- try{let r=await fetchKw(kw);
-  $('searchmsg').textContent='完成：'+r.notes.join('、')+'；新增 '+r.added+' 則（重複自動略過）。Dcard/PTT/YouTube 留言請在「討論資料」用 CSV 匯入補齊。';
- }finally{btn.disabled=false;btn.textContent='搜尋分析';render()}}
+ let u=myData(),c=me();recordHistory(u,c,kw,st);
+ makeAlerts(kw,st);return{added:added,notes:notes,st:st}}
+async function search(){if(searchInFlight)return;let kw=$('kw').value.trim();if(!kw)return alert('請輸入關鍵字');
+ searchInFlight=true;currentKw=kw;mentionPage=1;let btn=$('searchbtn');btn.disabled=true;btn.textContent='搜尋中…';
+ document.querySelectorAll('.hot button').forEach(b=>b.disabled=true);
+ $('searchmsg').textContent='正在搜尋「'+kw+'」的公開討論…';
+ let prog={};let drawProg=()=>{$('searchprog').innerHTML=SOURCES.map(src=>{
+   let v=prog[src.name]||'等待中',cls=v.startsWith('完成')||v==='快取'?'done':v.startsWith('失敗')?'fail':'';
+   return '<span class="'+cls+'">'+esc(src.name)+'：'+esc(v)+'</span>'}).join('')};
+ drawProg();
+ try{let r=await fetchKw(kw,(name,status)=>{prog[name]=status;drawProg()});
+  if(!r.st.vol){$('searchmsg').innerHTML='<b style="color:#b91c1c">搜尋完成但總量 0 則，各來源結果如下：</b><br>'+r.notes.map(esc).join('<br>')+'<br>若全部都是網路封鎖，通常是預覽環境擋住對外連線，請改用外部連結 https://milktea720.github.io/brand-risk-platform/ 再搜一次；空結果不會寫入快取，可直接重搜。'}
+  else $('searchmsg').textContent='完成：'+r.notes.join('、')+'；新增 '+r.added+' 則（重複自動略過）。Dcard/PTT/YouTube 留言請在「討論資料」用 CSV 匯入補齊。';
+ }finally{searchInFlight=false;btn.disabled=false;btn.textContent='搜尋分析';
+  document.querySelectorAll('.hot button').forEach(b=>b.disabled=false);render()}}
 function quick(kw){$('kw').value=kw;search()}
-async function compare(){let a=$('cmpa').value.trim()||$('kw').value.trim(),b=$('kw2').value.trim();
- if(!a||!b)return alert('兩個品牌或關鍵字都要填');
+async function compare(){if(compareInFlight)return;let a=$('cmpa').value.trim()||$('kw').value.trim(),b=$('kw2').value.trim();
+ if(!a||!b)return alert('兩個品牌或關鍵字都要填');compareInFlight=true;
  let btn=$('cmpbtn');btn.disabled=true;btn.textContent='比較中…';
- try{await fetchKw(a);await fetchKw(b);currentKw=a;
+ try{$('compare').innerHTML='<p class="muted">正在搜尋「'+esc(a)+'」…</p>';await fetchKw(a);$('compare').innerHTML='<p class="muted">正在搜尋「'+esc(b)+'」…</p>';await fetchKw(b);currentKw=a;
   let x=stats(a),y=stats(b),pct=(s,n)=>s.vol?(n/s.vol*100).toFixed(1)+'%':'-';
   let bar=(label,va,vb,max,unit,color)=>'<h4 style="margin:14px 0 4px">'+label+'</h4>'+
    [[a,va,'#2563eb'],[b,vb,'#f59e0b']].map(([n,v,c])=>'<div class="cmpbar"><div class="row" style="justify-content:space-between"><span>'+esc(n)+'</span><strong>'+v+unit+'</strong></div><div class="track"><div class="fill" style="background:'+c+';width:'+(max?Math.round(v/max*100):0)+'%"></div></div></div>').join('');
@@ -251,7 +459,7 @@ async function compare(){let a=$('cmpa').value.trim()||$('kw').value.trim(),b=$(
    bar('危機關鍵字',x.crisis,y.crisis,Math.max(x.crisis,y.crisis,1),' 則')+
    bar('風險指數',x.risk,y.risk,100,'')+
    '<p class="muted">結論：聲量較高的是「'+esc(x.vol>=y.vol?a:b)+'」（'+Math.max(x.vol,y.vol)+' 則），正面比例較高的是「'+esc(pp(x)>=pp(y)?a:b)+'」，風險較高的是「'+esc(x.risk>=y.risk?a:b)+'」（指數 '+Math.max(x.risk,y.risk)+'）。</p>';
- }finally{btn.disabled=false;btn.textContent='開始比較';render()}}
+ }finally{compareInFlight=false;btn.disabled=false;btn.textContent='開始比較';render()}}
 function mine(kw){let u=myData();if(!u)return[];let all=u[me()].mentions;return kw?all.filter(m=>m.keyword===kw):all}
 function stats(kw){let ms=mine(kw),vol=ms.length,pos=ms.filter(m=>m.sentiment==='正面').length,
  neg=ms.filter(m=>m.sentiment==='負面').length,neu=vol-pos-neg;
@@ -270,7 +478,7 @@ function makeAlerts(kw,st){if(!st.vol)return;let u=myData(),c=me(),th=u[c].th||{
  for(let t of a)if(!u[c].alerts.some(x=>x.text===t&&!x.closed))u[c].alerts.unshift({text:t,time:new Date().toLocaleString(),closed:false});
  save(u)}
 function wordCloud(ms){let freq={},stop=new Set(['的','了','是','在','和','與','也','都','就','而','及','或','為','以','之','中','上','下','不','有','個','這','那','我','你','他','她','們','會','被','把','讓','從','到','對','於','其','並','但','若','如','可','已','將','更','最','很','還','又','再','才','只','要','沒','無']);
- for(let m of ms){let text=(m.title+' '+m.text).replace(/[^\u4e00-\u9fffA-Za-z0-9]/g,' ');
+ for(let m of ms){let text=mentionText(m).replace(/[^\u4e00-\u9fffA-Za-z0-9]/g,' ');
   for(let w of [...POS,...NEG,...CRISIS])if(text.includes(w))freq[w]=(freq[w]||0)+1;
   for(let seg of text.split(/\s+/)){for(let i=0;i+1<seg.length;i++){let bi=seg.slice(i,i+2);
    if(/^[\u4e00-\u9fff]{2}$/.test(bi)&&!stop.has(bi[0])&&!stop.has(bi[1]))freq[bi]=(freq[bi]||0)+1}}}
@@ -282,8 +490,8 @@ async function copySummary(){let kw=currentKw,st=stats(kw);
  let txt='【輿情摘要】'+kw+'｜聲量 '+st.vol+' 則，正面 '+(st.pos/st.vol*100).toFixed(1)+'%、中立 '+(st.neu/st.vol*100).toFixed(1)+'%、負面 '+(st.neg/st.vol*100).toFixed(1)+'%｜風險指數 '+st.risk+'（'+(st.risk>=60?'高風險':st.risk>=30?'中度風險':'低風險')+'），危機關鍵字 '+st.crisis+' 則。';
  try{await navigator.clipboard.writeText(txt);$('copymsg').textContent='已複製：'+txt}
  catch(e){$('copymsg').textContent=txt}}
-const PAGES=['總覽','品牌探索','討論資料','品牌比較','風險警示'];
-const PAGEICON={'總覽':'📊','品牌探索':'🧭','討論資料':'💬','品牌比較':'⚖️','風險警示':'🚨'};
+const PAGES=['總覽','品牌探索','討論資料','品牌比較','風險警示','我的搜尋紀錄'];
+const PAGEICON={'總覽':'📊','品牌探索':'🧭','討論資料':'💬','品牌比較':'⚖️','風險警示':'🚨','我的搜尋紀錄':'🕘'};
 function empty(icon,msg){return '<div class="empty"><div class="big">'+icon+'</div>'+msg+'</div>'}
 function donutSvg(st){if(!st.vol)return empty('🍩','搜尋後這裡會出現情緒圓環圖。');
  let C=2*Math.PI*54,segs=[[st.pos,'#22c55e'],[st.neu,'#cbd5e1'],[st.neg,'#ef4444']],off=0,out='';
@@ -301,17 +509,42 @@ function trendSvg(hist){if(!hist.length)return empty('📈','搜尋後會在這�
  '<polyline points="'+line+'" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>'+
  pts.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#2563eb"><title>'+esc(hist[i].time)+'：'+hist[i].volume+' 則</title></circle>'+
  '<text x="'+p[0]+'" y="'+(p[1]-9)+'" text-anchor="middle" font-size="11" fill="#334155">'+hist[i].volume+'</text>').join('')+'</svg>'}
+function exportChart(kind){let box=$(kind==='donut'?'donut':'trend'),svg=box?box.querySelector('svg'):null;
+ if(!svg)return alert('先搜尋一個關鍵字，圖表出來後再下載。');
+ let vb=svg.viewBox.baseVal,scale=3,clone=svg.cloneNode(true);
+ clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ clone.setAttribute('width',vb.width*scale);clone.setAttribute('height',vb.height*scale);
+ let url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}));
+ let img=new Image();
+ img.onload=()=>{let titleH=64,legendH=kind==='donut'?44:0;
+  let cv=document.createElement('canvas');cv.width=vb.width*scale;cv.height=vb.height*scale+titleH+legendH;
+  let ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#1f2430';ctx.font='bold 34px system-ui,"Microsoft JhengHei",sans-serif';
+  ctx.fillText('輿情雷達｜'+(currentKw||'')+' '+(kind==='donut'?'情緒分布':'累積聲量趨勢'),24,44);
+  ctx.drawImage(img,0,titleH,vb.width*scale,vb.height*scale);URL.revokeObjectURL(url);
+  if(kind==='donut'){let st=stats(currentKw),items=[['正面 '+st.pos,'#22c55e'],['中立 '+st.neu,'#cbd5e1'],['負面 '+st.neg,'#ef4444']];
+   ctx.font='28px system-ui,"Microsoft JhengHei",sans-serif';let x=24,y=cv.height-14;
+   for(let [label,col] of items){ctx.fillStyle=col;ctx.fillRect(x,y-22,26,26);
+    ctx.fillStyle='#1f2430';ctx.fillText(label,x+36,y);x+=36+ctx.measureText(label).width+44}}
+  cv.toBlob(b=>download(b,'輿情雷達-'+(currentKw||'chart').replace(/[\\/:*?"<>|]/g,'')+'-'+(kind==='donut'?'情緒分布':'聲量趨勢')+'.png'),'image/png')};
+ img.onerror=()=>{URL.revokeObjectURL(url);alert('圖表匯出失敗，請再試一次。')};
+ img.src=url}
 function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
  $('sidewho').textContent=c;
+ if(d.recoveryHash){$('recoverystatus').textContent='🔑 已設定復原碼'+(d.recoveryAt?'（'+d.recoveryAt.slice(0,10)+'）':'');
+  $('recoverybtn').textContent='重設復原碼'}
+ else{$('recoverystatus').textContent='⚠️ 尚未設定復原碼，忘記密碼將無法找回（無後端、不能寄驗證信），請先設定並保存。';
+  $('recoverybtn').textContent='設定復原碼'}
  let openAlerts=d.alerts.filter(a=>!a.closed).length,bdg=$('alertbadge');if(bdg){bdg.textContent=openAlerts;bdg.style.display=openAlerts?'':'none'}
  $('thneg').value=d.th.neg;$('thrisk').value=d.th.risk;
- $('history').innerHTML=d.history.length?d.history.map((h,i)=>'<div class="item"><a href="#" onclick="rerun('+i+');return false">'+esc(h.keyword)+'</a> <span class="muted">'+esc(h.time)+'，聲量 '+h.volume+'，風險 '+h.risk+'</span> <button class="gray" onclick="delHistory('+i+')">刪除</button></div>').join(''):empty('🕘','還沒有搜尋紀錄，在上方輸入關鍵字開始。');
+ if(dedupeHistory(d))save(u);
+ renderHistory(d);
  let kw=currentKw||(d.history[0]&&d.history[0].keyword)||'';currentKw=kw;let st=stats(kw);
  $('ovtitle').textContent='總覽'+(kw?'：'+kw:'');$('vol').textContent=st.vol;
  $('pos').textContent=st.vol?(st.pos/st.vol*100).toFixed(1)+'%':'-';
  $('neg').textContent=st.vol?(st.neg/st.vol*100).toFixed(1)+'%':'-';$('risk').textContent=st.vol?st.risk:'-';
  $('donut').innerHTML=donutSvg(st);
- $('sentnote').textContent=st.vol?('正面 '+st.pos+' 則、中立 '+st.neu+' 則、負面 '+st.neg+' 則。情緒由中文詞彙規則判定，每則可在討論資料核對原文。'):'先搜尋一個關鍵字，或在討論資料匯入 CSV。';
+ $('sentnote').textContent=st.vol?('正面 '+st.pos+' 則、中立 '+st.neu+' 則、負面 '+st.neg+' 則。情緒由中文詞彙規則判定（含否定翻轉與程度加權），每則的判定依據可在討論資料查看。'):'先搜尋一個關鍵字，或在討論資料匯入 CSV。';
  let topicRows=Object.entries(TOPICS).map(([t,ws])=>[t,st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length]).sort((a,b)=>b[1]-a[1]);
  let tmx=Math.max(1,...topicRows.map(r=>r[1]));
  $('topics').innerHTML=st.vol?topicRows.map(([t,n])=>'<div class="rankrow"><span class="lb">'+t+'</span><div class="track"><div class="fill" style="width:'+Math.round(n/tmx*100)+'%"></div></div><strong>'+n+'</strong></div>').join(''):'<p class="muted">尚無資料</p>';
@@ -337,12 +570,31 @@ function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
  $('mentioncount').textContent=kw?('「'+kw+'」共 '+st.vol+' 則，篩選後 '+shown.length+' 則'):'';
  $('pageinfo').textContent='第 '+mentionPage+' / '+pages+' 頁';
  let topicTags=m=>Object.entries(TOPICS).filter(([t,ws])=>ws.some(w=>(m.title+m.text).includes(w))).map(([t])=>'<span class="tag">'+t+'</span>').join('');
- $('mentions').innerHTML=pageItems.length?pageItems.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span>'+topicTags(m)+(m.date?'<span class="muted">'+esc(m.date)+'</span> ':'')+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div></div>').join(''):empty('💬',st.vol?'沒有符合篩選條件的討論，換個條件試試。':'還沒有討論資料，先搜尋關鍵字或匯入 CSV。');
+ $('mentions').innerHTML=pageItems.length?pageItems.map(m=>'<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span><span class="tag">'+esc(m.platform)+'</span>'+topicTags(m)+(m.date?'<span class="muted">'+esc(m.date)+'</span> ':'')+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div>'+'<div class="muted" style="font-size:13px">判定依據：'+esc(hitsText(sentimentInfo(m)))+'（分數 '+sentimentInfo(m).score+'）</div></div>').join(''):empty('💬',st.vol?'沒有符合篩選條件的討論，換個條件試試。':'還沒有討論資料，先搜尋關鍵字或匯入 CSV。');
  renderBrands();
  $('alerts').innerHTML=d.alerts.length?d.alerts.map((a,i)=>'<div class="item">'+(a.closed?'✅ 已結案：':'⚠️ ')+esc(a.text)+' <span class="muted">'+esc(a.time)+'</span>'+(a.closed?'':' <button class="gray" onclick="closeAlert('+i+')">結案</button>')+'</div>').join(''):empty('🛡️','目前沒有警示，風平浪靜。');
 }
-function rerun(i){let u=myData();$('kw').value=u[me()].history[i].keyword;search()}
+function renderHistory(d){let groups=[],byKey=new Map();
+ d.history.forEach((h,i)=>{let k=normKw(h.keyword);
+  if(!byKey.has(k)){let g={keyword:h.keyword,items:[]};byKey.set(k,g);groups.push(g)}
+  byKey.get(k).items.push({h:h,i:i})});
+ let pages=Math.max(1,Math.ceil(groups.length/10));historyPage=Math.min(Math.max(1,historyPage),pages);
+ $('historycount').textContent=d.history.length?('共 '+d.history.length+' 筆紀錄、'+groups.length+' 個關鍵字'):'';
+ $('historypageinfo').textContent='第 '+historyPage+' / '+pages+' 頁';
+ $('history').innerHTML=groups.length?groups.slice((historyPage-1)*10,historyPage*10).map((g,gi)=>{
+  let k=normKw(g.keyword),open=openHistoryGroups.has(k)||(historyPage===1&&gi===0&&!historyGroupsTouched);
+  return '<details class="item" '+(open?'open ':'')+'ontoggle="toggleHistoryGroup(\''+esc(k).replace(/'/g,"\\'")+'\',this.open)">'+
+  '<summary style="cursor:pointer"><strong>'+esc(g.keyword)+'</strong> <span class="muted">'+g.items.length+' 筆，最新 '+esc(g.items[0].h.time)+'，聲量 '+g.items[0].h.volume+'，風險 '+g.items[0].h.risk+'</span></summary>'+
+  g.items.map(({h,i})=>'<div class="item"><a href="#" onclick="rerun('+i+');return false">'+esc(h.keyword)+'</a> <span class="muted">'+esc(h.time)+'，聲量 '+h.volume+'，風險 '+h.risk+'</span> <button class="gray" onclick="delHistory('+i+')">刪除</button></div>').join('')+
+  '</details>'}).join('')
+ :empty('🕘','還沒有搜尋紀錄，在總覽上方輸入關鍵字開始。')}
+function toggleHistoryGroup(k,open){historyGroupsTouched=true;if(open)openHistoryGroups.add(k);else openHistoryGroups.delete(k)}
+function historyPageMove(d){historyPage+=d;render()}
+function rerun(i){let u=myData(),h=u[me()].history[i];if(!h)return;$('kw').value=h.keyword;tab('總覽');search()}
 function delHistory(i){let u=myData();u[me()].history.splice(i,1);save(u);render()}
+function clearHistory(){let u=myData(),c=me();if(!u[c].history.length)return alert('目前沒有搜尋紀錄');
+ if(!confirm('確定清除全部搜尋紀錄？討論資料不會被刪除。'))return;
+ u[c].history=[];historyPage=1;openHistoryGroups.clear();historyGroupsTouched=false;save(u);render()}
 function closeAlert(i){let u=myData();u[me()].alerts[i].closed=true;save(u);render()}
 function addManual(){let kw=$('mkw').value.trim(),text=$('mtext').value.trim();if(!kw||!text)return alert('關鍵字和內容都要填');
  currentKw=kw;addMentions([{keyword:kw,platform:$('mplatform').value.trim()||'手動新增',title:text.slice(0,60),text,url:'',date:new Date().toISOString().slice(0,10)}]);
@@ -357,21 +609,24 @@ async function importCsv(){let f=$('csvfile').files[0];if(!f)return alert('先�
   title:(r[idx('text')]||'').slice(0,60),text:r[idx('text')]||'',url:r[idx('url')]||'',date:r[idx('date')]||''})).filter(m=>m.keyword&&m.text);
  if(list[0])currentKw=list[0].keyword;let added=addMentions(list);
  $('csvmsg').textContent='匯入完成：新增 '+added+' 則，略過重複 '+(list.length-added)+' 則';makeAlerts(currentKw,stats(currentKw));render()}
-function exportCsv(){let rows=[['keyword','platform','text','date','url','sentiment']].concat(mine('').map(m=>[m.keyword,m.platform,m.text||m.title,m.date,m.url,m.sentiment]));
+function exportCsv(){let rows=[['keyword','platform','text','date','url','sentiment','sentiment_score','sentiment_hits']].concat(mine('').map(m=>{let info=sentimentInfo(m);return[m.keyword,m.platform,m.text||m.title,m.date,m.url,m.sentiment,info.score,hitsText(info)]}));
  let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  download(new Blob(['\ufeff'+csv],{type:'text/csv'}),'brand-risk-data.csv')}
 function clearMine(){if(!confirm('確定清除你帳號的討論資料？'))return;let u=myData();u[me()].mentions=[];save(u);render()}
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
-function show(){if(!me()||!users()[me()])return;$('auth').hidden=true;$('reg').hidden=true;$('app').hidden=false;
- $('sidebar').hidden=false;$('menubtn').hidden=false;
+function show(){if(!me()||!users()[me()])return;$('auth').hidden=true;$('reg').hidden=true;$('forgot').hidden=true;$('app').hidden=false;
+ $('sidebar').hidden=false;$('menubtn').hidden=false;document.body.classList.add('has-sidebar');
  $('sidenav').innerHTML=PAGES.map((p,i)=>'<button class="'+(i===0?'on':'')+'" data-page="'+p+'" onclick="tab(\''+p+'\')">'+PAGEICON[p]+' '+p+(p==='風險警示'?'<span class="badge" id="alertbadge" style="display:none"></span>':'')+'</button>').join('');render()}
 function tab(p){PAGES.forEach(x=>$('page-'+x).hidden=x!==p);
  document.querySelectorAll('#sidenav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
- $('sidebar').classList.remove('open')}
+ $('sidebar').classList.remove('open');
+ let page=$('page-'+p),title=page?page.querySelector('h2'):null,target=title||page;
+ if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:'smooth',block:'start'}))}
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
  if(document.activeElement===$('kw'))search();
  else if(document.activeElement===$('kw2')||document.activeElement===$('cmpa'))compare();
  else if(document.activeElement===$('pass')||document.activeElement===$('user'))login();
- else if(document.activeElement===$('rpass2'))register()});
+ else if(document.activeElement===$('rpass2'))register();
+ else if(document.activeElement===$('fpass2')||document.activeElement===$('fcode'))forgotReset()});
 show();
 </script></body></html>
