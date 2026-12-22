@@ -20,6 +20,7 @@ button.gray{background:#e8edf5;color:#1f2430}button:disabled{opacity:.55;cursor:
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}.tabs button{background:#e8edf5;color:#1f2430;padding:10px 22px}
 .tabs button.on{background:#2563eb;color:#fff}
 .item{border-top:1px solid #eef1f6;padding:11px 0}.tag{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:99px;padding:2px 11px;font-size:13px;margin:0 4px 4px 0}
+.tag.srctype{background:#f0fdf4;color:#166534;font-weight:700}
 .tag.doubt{background:#fef3c7;color:#92400e;font-weight:700}.tag.manual{background:#dcfce7;color:#166534;font-weight:700}
 .doubtnote{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px}
 .fixrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
@@ -78,6 +79,18 @@ button.small{padding:6px 12px;font-size:14px}
  main{padding-top:58px}
  .tabpage,.tabpage h2{scroll-margin-top:72px}
 }
+.report h1{font-size:24px;margin:0 0 4px}.report h2{font-size:17px;margin:20px 0 6px;border-bottom:2px solid #2563eb;padding-bottom:4px}
+.report table{width:100%;border-collapse:collapse}.report td,.report th{border:1px solid #dbe2ee;padding:7px 10px;text-align:left}
+.report .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.report .kpi div{background:#f8fafc;border:1px solid #e8edf5;border-radius:10px;padding:10px}
+.report .kpi b{font-size:22px;display:block}
+@media print{
+ body{background:#fff}body.has-sidebar .shell{padding-left:0}
+ #sidebar,#menubtn,.hero,.steps,footer,#auth,#reg,#forgot{display:none!important}
+ #app>*:not(#printreport){display:none!important}
+ #printreport{display:block!important;box-shadow:none;margin:0;padding:0}
+ main{max-width:none;padding:0}
+}
 @media(max-width:640px){.hero{padding:24px 18px}.hero h1{font-size:26px}.card{padding:16px}.num{font-size:26px}.row input{min-width:100%}.row button{flex:1}.tabs button{flex:1;padding:10px 4px}}
 </style></head><body>
 <button id="menubtn" hidden onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 選單</button>
@@ -134,7 +147,7 @@ button.small{padding:6px 12px;font-size:14px}
 </section>
 
 
-<section class="card tabpage" id="page-總覽"><div class="row"><h2 id="ovtitle" style="margin:0">總覽</h2><span style="flex:1"></span><button class="gray" onclick="copySummary()">複製摘要</button></div>
+<section class="card tabpage" id="page-總覽"><div class="row"><h2 id="ovtitle" style="margin:0">總覽</h2><span style="flex:1"></span><button class="gray" onclick="copySummary()">複製摘要</button><button class="gray" onclick="exportReport()">匯出報告（PDF）</button></div>
 <p id="copymsg" class="muted"></p>
 <div class="grid">
 <div class="stat"><div class="muted">討論聲量（則）</div><div class="num" id="vol">-</div></div>
@@ -146,12 +159,14 @@ button.small{padding:6px 12px;font-size:14px}
 <div class="legend"><span><span class="dot" style="background:#22c55e"></span>正面</span><span><span class="dot" style="background:#cbd5e1"></span>中立</span><span><span class="dot" style="background:#ef4444"></span>負面</span></div>
 <p class="muted" id="sentnote"></p><p class="doubtnote" id="doubtnote" hidden></p></div>
 <div class="chartbox"><h3 style="margin-top:0">熱門主題排行</h3><div id="topics"></div>
-<h3>平台分布</h3><div id="platforms"></div></div>
-<div class="chartbox"><div class="row"><h3 style="margin:0">累積聲量趨勢</h3><span style="flex:1"></span><button class="gray small" onclick="exportChart('trend')">下載 PNG</button></div><div id="trend"></div>
-<p class="muted">每次搜尋後累計的討論總數。</p></div>
+<h3>平台分布</h3><div id="platforms"></div><p class="muted" style="font-size:13px" id="platformnote"></p></div>
+<div class="chartbox"><div class="row"><h3 style="margin:0">討論日期分布</h3><span style="flex:1"></span><button class="gray small" onclick="exportChart('trend')">下載 PNG</button></div><div id="trend"></div>
+<p class="muted" id="trendnote">依討論發布日期分組計數，看聲量集中在哪幾天；不是搜尋次數的累積。</p></div>
 </div>
 <h3>風險等級</h3><p id="risklevel"></p>
 <h3>熱門詞雲</h3><div class="cloud" id="cloud"></div></section>
+
+<section class="card report" id="printreport" hidden></section>
 
 <section class="card tabpage" id="page-品牌探索" hidden><h2 style="margin-top:0">品牌探索</h2>
 <p class="muted">挑一個品牌加入監測，按下去就直接搜尋它的真實公開討論，分析結果在總覽看。</p>
@@ -217,6 +232,37 @@ button.small{padding:6px 12px;font-size:14px}
 <p class="warn">老實說明：這是內建標註測試集、句子是我們自己寫的，<b>不是外部驗證</b>，準確率可能高估真實社群留言的表現（反諷、雙關、沒收錄的流行語都可能判錯，測試集裡就故意放了這類難句）。數字由程式當場計算，沒有預先寫死。</p>
 <p><button onclick="runValidation()">▶ 執行驗證</button></p>
 <div id="valresult"></div></section>
+
+<section class="card tabpage" id="page-使用說明" hidden><h2 style="margin-top:0">使用說明</h2>
+<p>輿情雷達是<b>免費、輕量的輿情健檢工具</b>：輸入關鍵字，幾秒鐘看聲量、情緒、主題與風險。它<b>不是要取代 OpView</b> 這類全網爬蟲加歷史資料庫的付費監測服務；資料範圍較小，適合沒預算、趕報告、或先快速看風向的時候用，重要決策請再核對原文與其他來源。</p>
+<h3>怎麼用</h3>
+<ol style="line-height:1.9">
+<li><b>搜尋</b>：在上方輸入公司、產品、人物或事件，按「搜尋分析」。也可以在「品牌探索」挑品牌一鍵收集。</li>
+<li><b>看總覽</b>：聲量、正負面比例、風險指數、情緒圓環圖、主題排行、平台分布、討論日期分布；圖表可下載 PNG，「匯出報告（PDF）」可產生整份報告（在列印視窗選「另存為 PDF」）。</li>
+<li><b>查討論</b>：「討論資料」可依來源、情緒、主題、日期篩選，逐則看判定依據與原文連結；標「建議人工複核」的可以手動改判。</li>
+<li><b>比品牌</b>：「品牌比較」輸入兩個關鍵字，兩邊即時搜尋後並排比較。</li>
+<li><b>設警示</b>：「風險警示」可調負面比例與風險指數門檻；警示只在搜尋／匯入當下產生，<b>沒有背景定時監測或主動推播</b>。</li>
+<li><b>補社群留言</b>：Dcard / PTT / YouTube 留言用「討論資料」的 CSV 範本匯入補齊。</li>
+</ol>
+<h3>資料來源與各自限制（六個即時來源）</h3>
+<table><tr><th>來源</th><th>類型</th><th>限制</th></tr>
+<tr><td>維基百科</td><td>百科</td><td>是背景知識、不是民眾意見，情緒多為中立；條目沒有發布日期，不列入日期分布。</td></tr>
+<tr><td>全球新聞索引（GDELT）</td><td>新聞</td><td>有頻率限制，常被限流（HTTP 429）而略過；只有新聞標題與媒體網域。</td></tr>
+<tr><td>Google 新聞</td><td>新聞</td><td>經第三方公開服務轉換 RSS，失敗時改用 Bing 新聞等備援，可用性不保證；只有標題。</td></tr>
+<tr><td>Hacker News</td><td>社群</td><td>英文科技社群，中文關鍵字結果可能很少，族群偏工程師。</td></tr>
+<tr><td>Reddit</td><td>社群</td><td>未登入搜尋常被 Reddit 拒絕（HTTP 403）而略過。</td></tr>
+<tr><td>Bluesky</td><td>社群</td><td>未登入搜尋可能被限制而略過；使用者族群較小眾。</td></tr></table>
+<p class="muted">任一來源抓不到時會在搜尋區標示失敗原因，其餘來源照常顯示，不會用假數據補。實際穩定可用的是維基百科、Google 新聞、Hacker News、Bluesky 四個；GDELT 與 Reddit 常被擋。Dcard / PTT / YouTube 沒有可跨域的公開搜尋 API，只能靠 CSV 匯入。小型店家的 Google 地圖／Facebook 評論目前也抓不到。</p>
+<h3>來源類型怎麼判讀</h3>
+<p>每則討論都標了類型：<b>新聞</b>（標題情緒不等於民眾意見）、<b>社群</b>（較口語、真實，但樣本偏特定族群）、<b>百科</b>（背景資料，不代表輿情）、<b>匯入</b>（你手動新增或 CSV 匯入，品質取決於整理的人）。判讀前先看類型與平台分布，不要把不同來源的則數直接當民意比例。</p>
+<h3>情緒判定方法與準確率來源</h3>
+<p>情緒由中英文正負詞彙規則判定，含否定翻轉（不好用判負面、沒問題判正面）與程度加權（非常×2、很／太／超×1.5、有點×0.5），每則都顯示命中的詞與分數，可逐則核對。它<b>不是機器學習模型</b>，反諷、雙關、沒收錄的流行語可能判錯，所以系統會把高風險的標「建議人工複核」讓你改判。</p>
+<p>準確率的來源：「情緒模型驗證」頁內建 36 句<b>由我們人工標註的測試句</b>（正／負／中立各 12 句），按下執行即時計算。<b>這不是外部驗證</b>，句子是我們自己寫的，準確率可能高估真實社群留言的表現；引用時請註明是自建測試集，並以驗證頁當場算出的數字為準。</p>
+<h3>風險指數怎麼算</h3>
+<p>風險指數 = 負面比例 × 70 ＋ 危機關鍵字每則 6 分（上限 30），最高 100。它是快速健檢用的相對指標，不是精密的危機預測模型。</p>
+<h3>帳號與資料限制</h3>
+<p>本站是靜態網站、沒有後端：帳號、搜尋紀錄、討論資料都存在<b>你這台裝置的瀏覽器</b>，換電腦或換瀏覽器不會同步，清掉瀏覽器資料就沒了。密碼以加鹽雜湊儲存、沒有後台可查；忘記密碼只能靠註冊時保存的復原碼，無法寄驗證信。請勿使用其他網站的常用密碼。</p>
+</section>
 </div>
 <div class="modalwrap" id="codemodal" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="codetitle">
 <h2 id="codetitle" style="margin-top:0">請保存你的復原碼</h2>
@@ -596,13 +642,71 @@ function wordCloud(ms){let freq={},stop=new Set(['的','了','是','在','和','
  let top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,24);
  if(!top.length)return '<p class="muted">尚無資料，搜尋後自動產生。</p>';
  let mx=top[0][1];return top.map(([w,n])=>'<span style="font-size:'+(14+Math.round(n/mx*20))+'px" title="'+n+' 次">'+esc(w)+'</span>').join('')}
+// 來源類型：新聞／社群／百科／匯入，判讀時先分清楚再看情緒
+function sourceType(m){let p=String((m&&m.platform)||m||'');
+ if(m&&typeof m==='object'&&m.imported)return '匯入';
+ if(p==='維基百科')return '百科';
+ if(/Google 新聞|Bing 新聞|新聞|日報|時報|週刊|雜誌/.test(p))return '新聞';
+ if(/Reddit|Bluesky|Hacker News|Dcard|PTT|YouTube|Facebook|Instagram|Threads|Twitter|X\b/i.test(p))return '社群';
+ if(p==='CSV匯入'||p==='手動新增')return '匯入';
+ if(/^[\w-]+(\.[\w-]+)+$/.test(p))return '新聞'; // GDELT 的媒體網域
+ return '匯入'}
+function topicCounts(st){return Object.entries(TOPICS).map(([t,ws])=>[t,st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length]).sort((a,b)=>b[1]-a[1])}
+function platformCounts(st){let pf={};st.ms.forEach(m=>{let k=sourceType(m)+'｜'+m.platform;pf[k]=(pf[k]||0)+1});
+ return Object.entries(pf).sort((a,b)=>b[1]-a[1])}
+// 依討論發布日期分組計數（不是搜尋次數累積）；無日期或日期看不懂的排除並計數
+function trendData(ms){let byDay={},dated=0;
+ for(let m of ms){let d=parseMentionDate(m.date);if(!d)continue;
+  let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  byDay[k]=(byDay[k]||0)+1;dated++}
+ let days=Object.entries(byDay).sort((a,b)=>a[0]<b[0]?-1:1).map(([date,n])=>({date,n}));
+ return{days,dated,noDate:ms.length-dated}}
 async function copySummary(){let kw=currentKw,st=stats(kw);
  if(!kw||!st.vol)return $('copymsg').textContent='先搜尋一個關鍵字再複製摘要。';
  let txt='【輿情摘要】'+kw+'｜聲量 '+st.vol+' 則，正面 '+(st.pos/st.vol*100).toFixed(1)+'%、中立 '+(st.neu/st.vol*100).toFixed(1)+'%、負面 '+(st.neg/st.vol*100).toFixed(1)+'%｜風險指數 '+st.risk+'（'+(st.risk>=60?'高風險':st.risk>=30?'中度風險':'低風險')+'），危機關鍵字 '+st.crisis+' 則'+(st.doubt?'，其中 '+st.doubt+' 則建議人工複核':'')+'。';
  try{await navigator.clipboard.writeText(txt);$('copymsg').textContent='已複製：'+txt}
  catch(e){$('copymsg').textContent=txt}}
-const PAGES=['總覽','品牌探索','討論資料','品牌比較','風險警示','我的搜尋紀錄','情緒模型驗證'];
-const PAGEICON={'總覽':'📊','品牌探索':'🧭','討論資料':'💬','品牌比較':'⚖️','風險警示':'🚨','我的搜尋紀錄':'🕘','情緒模型驗證':'🧪'};
+// 匯出報告：填入列印專用區後叫出列印視窗，使用者在列印視窗選「另存為 PDF」
+function exportReport(){let kw=currentKw,st=stats(kw);
+ if(!kw||!st.vol){$('copymsg').textContent='先搜尋一個關鍵字再匯出報告。';return false}
+ let pct=n=>(n/st.vol*100).toFixed(1)+'%',td=trendData(st.ms);
+ let peak=td.days.length?td.days.reduce((a,b)=>b.n>a.n?b:a):null;
+ let topics=topicCounts(st),platforms=platformCounts(st);
+ let now=new Date(),genTime=now.toLocaleString('zh-TW',{hour12:false});
+ $('printreport').innerHTML=
+ '<h1>輿情雷達｜輿情健檢報告</h1>'+
+ '<p class="muted">關鍵字：<strong>'+esc(kw)+'</strong>　產生時間：'+esc(genTime)+'</p>'+
+ '<div class="kpi">'+
+ '<div>討論聲量<b>'+st.vol+' 則</b></div>'+
+ '<div>正面<b>'+pct(st.pos)+'</b>'+st.pos+' 則</div>'+
+ '<div>中立<b>'+pct(st.neu)+'</b>'+st.neu+' 則</div>'+
+ '<div>負面<b>'+pct(st.neg)+'</b>'+st.neg+' 則</div>'+
+ '<div>風險指數<b>'+st.risk+'</b>'+(st.risk>=60?'高風險':st.risk>=30?'中度風險':'低風險')+'</div></div>'+
+ '<h2>風險指數</h2><p>指數 '+st.risk+'（0–100）。公式：負面比例×70＋危機關鍵字每則 6 分（上限 30），最高 100。本次危機關鍵字 '+st.crisis+' 則。此為快速健檢用的相對指標，不是精密的危機預測模型。</p>'+
+ '<h2>熱門主題排行</h2><table><tr><th>主題</th><th>則數</th></tr>'+
+ topics.map(([t,n])=>'<tr><td>'+esc(t)+'</td><td>'+n+'</td></tr>').join('')+'</table>'+
+ '<h2>來源分布（類型｜平台）</h2><table><tr><th>來源</th><th>則數</th></tr>'+
+ platforms.map(([t,n])=>'<tr><td>'+esc(t)+'</td><td>'+n+'</td></tr>').join('')+'</table>'+
+ '<p class="muted">判讀提醒：新聞標題情緒不等於民眾意見；社群留言較口語但樣本偏特定族群；百科是背景資料、不代表輿情；匯入資料品質取決於整理的人。</p>'+
+ '<h2>討論日期分布</h2><p>'+(td.days.length?
+   '依討論發布日期分組：有日期 '+td.dated+' 則，日期範圍 '+td.days[0].date+' ～ '+td.days[td.days.length-1].date+
+   '，聲量最高的一天是 '+peak.date+'（'+peak.n+' 則）。':
+   '本次討論都沒有日期，無法做日期分布。')+
+ (td.noDate?'另有無日期 '+td.noDate+' 則未列入日期分布。':'')+'</p>'+
+ '<h2>建議人工複核</h2><p>'+(st.doubt?
+   '其中 '+st.doubt+' 則（'+pct(st.doubt)+'）判定較不確定（疑似反諷或正負詞抵銷），建議人工複核後再引用；可在「討論資料」用「只看建議複核」篩選查看並手動改判。':
+   '本次沒有判定較不確定的討論需要複核。')+'</p>'+
+ '<h2>資料來源與限制</h2>'+
+ '<p>資料即時抓自公開來源：維基百科（百科）、全球新聞索引 GDELT 與 Google 新聞（新聞）、Hacker News、Reddit、Bluesky（社群）；Dcard / PTT / YouTube 留言靠 CSV 匯入補齊。實際穩定可用的是維基百科、Google 新聞、Hacker News、Bluesky；GDELT 常被限流、Reddit 常被拒絕，抓不到的來源會略過、不以假數據補。小型店家的 Google 地圖／Facebook 評論目前抓不到。</p>'+
+ '<p>情緒由中英文詞彙規則判定（含否定翻轉與程度加權），不是機器學習模型；準確率來自內建 36 句人工標註測試集（自建、非外部驗證，可能高估真實表現，見「情緒模型驗證」頁即時計算）。本站定位是免費輕量輿情健檢，不是取代 OpView 的全網監測；警示只在搜尋／匯入當下產生，沒有背景定時監測。引用本報告時請核對討論原文連結。</p>'+
+ '<p class="muted">輿情雷達 Brand Risk Radar 產生</p>';
+ $('printreport').hidden=false;
+ $('copymsg').textContent='已開啟列印視窗，請選「另存為 PDF」存檔。';
+ window.print();
+ setTimeout(()=>{$('printreport').hidden=true},1000);
+ return true}
+const PAGES=['總覽','品牌探索','討論資料','品牌比較','風險警示','我的搜尋紀錄','情緒模型驗證','使用說明'];
+const PAGEICON={'總覽':'📊','品牌探索':'🧭','討論資料':'💬','品牌比較':'⚖️','風險警示':'🚨','我的搜尋紀錄':'🕘','情緒模型驗證':'🧪','使用說明':'📖'};
 function empty(icon,msg){return '<div class="empty"><div class="big">'+icon+'</div>'+msg+'</div>'}
 function donutSvg(st){if(!st.vol)return empty('🍩','搜尋後這裡會出現情緒圓環圖。');
  let C=2*Math.PI*54,segs=[[st.pos,'#22c55e'],[st.neu,'#cbd5e1'],[st.neg,'#ef4444']],off=0,out='';
@@ -612,14 +716,18 @@ function donutSvg(st){if(!st.vol)return empty('🍩','搜尋後這裡會出現�
  return '<svg viewBox="0 0 140 140" width="170" height="170" role="img" aria-label="情緒分布圓環圖">'+out+
  '<text x="70" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="#1f2430">'+st.vol+'</text>'+
  '<text x="70" y="86" text-anchor="middle" font-size="12" fill="#64748b">則討論</text></svg>'}
-function trendSvg(hist){if(!hist.length)return empty('📈','搜尋後會在這裡累積聲量趨勢。');
- let W=320,H=130,pad=18,mx=Math.max(...hist.map(h=>h.volume),1);
- let pts=hist.map((h,i)=>[pad+(hist.length===1?(W-2*pad)/2:i*(W-2*pad)/(hist.length-1)),H-pad-(h.volume/mx)*(H-2*pad)]);
- let line=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
- return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="累積聲量趨勢圖">'+
- '<polyline points="'+line+'" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>'+
- pts.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#2563eb"><title>'+esc(hist[i].time)+'：'+hist[i].volume+' 則</title></circle>'+
- '<text x="'+p[0]+'" y="'+(p[1]-9)+'" text-anchor="middle" font-size="11" fill="#334155">'+hist[i].volume+'</text>').join('')+'</svg>'}
+function trendSvg(ms){let td=trendData(ms||[]);
+ if(!td.days.length)return empty('📈','目前討論都沒有日期，無法畫日期分布；搜尋新聞／社群來源或匯入有日期的 CSV 後就會出現。');
+ let W=320,H=150,padL=10,padR=10,padT=20,padB=26,mx=Math.max(...td.days.map(d=>d.n),1);
+ let iw=W-padL-padR,ih=H-padT-padB,bw=iw/td.days.length;
+ let bars=td.days.map((d,i)=>{let bh=Math.max(2,d.n/mx*ih),x=padL+i*bw,y=padT+ih-bh;
+  return '<rect x="'+(x+bw*0.15).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw*0.7).toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" fill="#2563eb"><title>'+d.date+'：'+d.n+' 則</title></rect>'+
+  '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle" font-size="10" fill="#334155">'+d.n+'</text>'}).join('');
+ let labelIdx=td.days.length<=7?td.days.map((d,i)=>i):[0,Math.floor((td.days.length-1)/2),td.days.length-1];
+ let labels=labelIdx.map(i=>{let d=td.days[i];
+  return '<text x="'+(padL+i*bw+bw/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="#64748b">'+d.date.slice(5)+'</text>'}).join('');
+ return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="討論日期分布圖">'+
+ '<line x1="'+padL+'" y1="'+(padT+ih)+'" x2="'+(W-padR)+'" y2="'+(padT+ih)+'" stroke="#cbd5e1"/>'+bars+labels+'</svg>'}
 function exportChart(kind){let box=$(kind==='donut'?'donut':'trend'),svg=box?box.querySelector('svg'):null;
  if(!svg)return alert('先搜尋一個關鍵字，圖表出來後再下載。');
  let vb=svg.viewBox.baseVal,scale=3,clone=svg.cloneNode(true);
@@ -631,13 +739,13 @@ function exportChart(kind){let box=$(kind==='donut'?'donut':'trend'),svg=box?box
   let cv=document.createElement('canvas');cv.width=vb.width*scale;cv.height=vb.height*scale+titleH+legendH;
   let ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cv.width,cv.height);
   ctx.fillStyle='#1f2430';ctx.font='bold 34px system-ui,"Microsoft JhengHei",sans-serif';
-  ctx.fillText('輿情雷達｜'+(currentKw||'')+' '+(kind==='donut'?'情緒分布':'累積聲量趨勢'),24,44);
+  ctx.fillText('輿情雷達｜'+(currentKw||'')+' '+(kind==='donut'?'情緒分布':'討論日期分布'),24,44);
   ctx.drawImage(img,0,titleH,vb.width*scale,vb.height*scale);URL.revokeObjectURL(url);
   if(kind==='donut'){let st=stats(currentKw),items=[['正面 '+st.pos,'#22c55e'],['中立 '+st.neu,'#cbd5e1'],['負面 '+st.neg,'#ef4444']];
    ctx.font='28px system-ui,"Microsoft JhengHei",sans-serif';let x=24,y=cv.height-14;
    for(let [label,col] of items){ctx.fillStyle=col;ctx.fillRect(x,y-22,26,26);
     ctx.fillStyle='#1f2430';ctx.fillText(label,x+36,y);x+=36+ctx.measureText(label).width+44}}
-  cv.toBlob(b=>download(b,'輿情雷達-'+(currentKw||'chart').replace(/[\\/:*?"<>|]/g,'')+'-'+(kind==='donut'?'情緒分布':'聲量趨勢')+'.png'),'image/png')};
+  cv.toBlob(b=>download(b,'輿情雷達-'+(currentKw||'chart').replace(/[\\/:*?"<>|]/g,'')+'-'+(kind==='donut'?'情緒分布':'日期分布')+'.png'),'image/png')};
  img.onerror=()=>{URL.revokeObjectURL(url);alert('圖表匯出失敗，請再試一次。')};
  img.src=url}
 
@@ -727,15 +835,18 @@ function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
  if(st.vol&&st.doubt){dn.hidden=false;
   dn.textContent='其中 '+st.doubt+' 則（'+(st.doubt/st.vol*100).toFixed(1)+'%）判定較不確定，建議人工複核；可在討論資料用「只看建議複核」篩選查看，並手動改判。'}
  else dn.hidden=true;
- let topicRows=Object.entries(TOPICS).map(([t,ws])=>[t,st.ms.filter(m=>ws.some(w=>(m.title+m.text).includes(w))).length]).sort((a,b)=>b[1]-a[1]);
+ let topicRows=topicCounts(st);
  let tmx=Math.max(1,...topicRows.map(r=>r[1]));
  $('topics').innerHTML=st.vol?topicRows.map(([t,n])=>'<div class="rankrow"><span class="lb">'+t+'</span><div class="track"><div class="fill" style="width:'+Math.round(n/tmx*100)+'%"></div></div><strong>'+n+'</strong></div>').join(''):'<p class="muted">尚無資料</p>';
- let pf={};st.ms.forEach(m=>pf[m.platform]=(pf[m.platform]||0)+1);
- $('platforms').innerHTML=st.vol?Object.entries(pf).map(([p,n])=>'<span class="tag">'+esc(p)+'：'+n+'</span>').join(''):'<p class="muted">尚無資料</p>';
+ $('platforms').innerHTML=st.vol?platformCounts(st).map(([p,n])=>'<span class="tag">'+esc(p)+'：'+n+'</span>').join(''):'<p class="muted">尚無資料</p>';
+ $('platformnote').textContent=st.vol?'判讀提醒：新聞標題情緒不等於民眾意見；社群留言較口語但樣本偏特定族群；百科是背景資料、不代表輿情；匯入資料品質取決於整理的人。請核對原文連結。':'';
  $('cloud').innerHTML=wordCloud(st.ms);
  $('risklevel').innerHTML=st.vol?('<strong>'+(st.risk>=60?'🔴 高風險':st.risk>=30?'🟠 中度風險':'🟢 低風險')+'</strong>（指數 '+st.risk+'）'):'-';
- let hist=d.history.filter(h=>h.keyword===kw).slice(0,10).reverse();
- $('trend').innerHTML=trendSvg(hist);
+ $('trend').innerHTML=trendSvg(st.ms);
+ let td=trendData(st.ms);
+ $('trendnote').textContent=!st.vol?'依討論發布日期分組計數，看聲量集中在哪幾天；不是搜尋次數的累積。':
+  '依討論發布日期分組計數（不是搜尋次數累積）：有日期 '+td.dated+' 則'+(td.noDate?'，無日期 '+td.noDate+' 則未列入圖表':'')+
+  (td.days.length?'；日期範圍 '+td.days[0].date+' ～ '+td.days[td.days.length-1].date+'。':'。');
  let sources=[...new Set(st.ms.map(m=>m.platform))].sort(),sig=sources.join('|');
  if(sig!==sourceSig){sourceSig=sig;let cur=$('fsource').value;
   $('fsource').innerHTML='<option value="">全部來源</option>'+sources.map(s=>'<option>'+esc(s)+'</option>').join('');
@@ -762,7 +873,7 @@ function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
   if(di.doubt)fixRow='<div class="fixrow"><span class="muted" style="font-size:13px">複核後改判為：</span>'+
    ['正面','中立','負面'].map(l=>'<button class="gray small" '+(l===m.sentiment?'disabled':'')+' onclick="fixSentiment(\''+key+'\',\''+l+'\')">'+l+'</button>').join('')+'</div>';
   else if(m.manualSentiment)fixRow='<div class="fixrow"><button class="gray small" onclick="unfixSentiment(\''+key+'\')">還原自動判定</button></div>';
-  return '<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span>'+doubtTag+manualTag+'<span class="tag">'+esc(m.platform)+'</span>'+topicTags(m)+(m.author?'<span class="muted">'+esc(m.author)+'</span> ':'')+(m.date?'<span class="muted">'+esc(m.date)+'</span> ':'')+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div>'+
+  return '<div class="item"><span class="tag '+(m.sentiment==='正面'?'pos':m.sentiment==='負面'?'neg':'')+'">'+m.sentiment+'</span>'+doubtTag+manualTag+'<span class="tag srctype">'+sourceType(m)+'</span><span class="tag">'+esc(m.platform)+'</span>'+topicTags(m)+(m.author?'<span class="muted">'+esc(m.author)+'</span> ':'')+(m.date?'<span class="muted">'+esc(m.date)+'</span> ':'')+(m.url?'<a target="_blank" rel="noopener" href="'+esc(m.url)+'">'+esc(m.title||m.text.slice(0,60))+'</a>':esc(m.title))+'<div class="muted">'+esc(m.text.slice(0,220))+'</div>'+
   '<div class="muted" style="font-size:13px">判定依據：'+esc(hitsText(sentimentInfo(m)))+'（分數 '+sentimentInfo(m).score+'）</div>'+
   (di.doubt?'<div style="font-size:13px;color:#92400e">建議複核原因：'+esc(di.reasons.join('；'))+'</div>':'')+fixRow+'</div>'}).join('')
   :empty('💬',st.vol?'沒有符合篩選條件的討論，換個條件試試。':'還沒有討論資料，先搜尋關鍵字或匯入 CSV。');
@@ -792,7 +903,7 @@ function clearHistory(){let u=myData(),c=me();if(!u[c].history.length)return ale
  u[c].history=[];historyPage=1;openHistoryGroups.clear();historyGroupsTouched=false;save(u);render()}
 function closeAlert(i){let u=myData();u[me()].alerts[i].closed=true;save(u);render()}
 function addManual(){let kw=$('mkw').value.trim(),text=$('mtext').value.trim();if(!kw||!text)return alert('關鍵字和內容都要填');
- currentKw=kw;let added=addMentions([{keyword:kw,platform:$('mplatform').value.trim()||'手動新增',title:text.slice(0,60),text,url:'',date:new Date().toISOString().slice(0,10)}]);
+ currentKw=kw;let added=addMentions([{keyword:kw,imported:true,platform:$('mplatform').value.trim()||'手動新增',title:text.slice(0,60),text,url:'',date:new Date().toISOString().slice(0,10)}]);
  makeAlerts(kw,stats(kw));render();
  alert(added?'已新增 1 則，略過重複 0 則':'已新增 0 則，略過重複 1 則（這則討論已經存在）')}
 function parseCsv(t){let rows=[],row=[],cell='',q=false;for(let i=0;i<t.length;i++){let ch=t[i];
@@ -817,7 +928,7 @@ async function importCsv(){let f=$('csvfile').files[0];if(!f)return alert('先�
  if(raw.some(r=>!cell(r,ix.keyword))&&!kwFallback){
   kwFallback=(prompt('這批留言要歸到哪個關鍵字？（例如：星巴克）')||'').trim();
   if(!kwFallback)return $('csvmsg').textContent='已取消匯入：需要先搜尋一個關鍵字，或在匯入時指定關鍵字'}
- let list=raw.map(r=>({keyword:cell(r,ix.keyword)||kwFallback,platform:cell(r,ix.platform)||'CSV匯入',
+ let list=raw.map(r=>({keyword:cell(r,ix.keyword)||kwFallback,imported:true,platform:cell(r,ix.platform)||'CSV匯入',
   author:cell(r,ix.author),title:cell(r,ix.text).slice(0,60),text:cell(r,ix.text),
   url:cell(r,ix.url),date:cell(r,ix.date)})).filter(m=>m.keyword&&m.text);
  if(!list.length)return $('csvmsg').textContent='匯入失敗：沒有可匯入的留言，請確認「內容」欄有填字';
