@@ -59,14 +59,8 @@ main{flex:1;min-width:0}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}.filters select,.filters input{flex:1;min-width:130px}
 button.small{padding:6px 12px;font-size:14px}
-.codebox{font-family:ui-monospace,Consolas,monospace;font-size:26px;font-weight:800;letter-spacing:2px;background:#fff7ed;border:2px dashed #f59e0b;border-radius:12px;padding:16px;text-align:center;word-break:break-all}
-.modalwrap{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
-.modalwrap[hidden]{display:none}
-.modal{background:#fff;border-radius:16px;padding:24px;max-width:480px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
-.demobanner{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 12px;margin-top:14px;font-weight:600}
 .valtable{overflow-x:auto}.valtable table{min-width:560px}.ok{color:#15803d;font-weight:700}.bad{color:#b91c1c;font-weight:700}
 .warn{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px 12px}
-#recoverystatus{margin-top:8px;line-height:1.5}
 .srcprog{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.srcprog span{background:#eef2ff;color:#3730a3;border-radius:99px;padding:3px 12px;font-size:13px}.srcprog span.fail{background:#fef2f2;color:#b91c1c}.srcprog span.done{background:#f0fdf4;color:#15803d}
 .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .cmpbar{margin:6px 0}.cmpbar .track{background:#e8edf5;border-radius:99px;height:16px;overflow:hidden}
@@ -86,7 +80,7 @@ button.small{padding:6px 12px;font-size:14px}
 .report .kpi b{font-size:22px;display:block}
 @media print{
  body{background:#fff}body.has-sidebar .shell{padding-left:0}
- #sidebar,#menubtn,.hero,.steps,footer,#auth,#reg,#forgot{display:none!important}
+ #sidebar,#menubtn,.hero,.steps,footer{display:none!important}
  #app>*:not(#printreport){display:none!important}
  #printreport{display:block!important;box-shadow:none;margin:0;padding:0}
  main{max-width:none;padding:0}
@@ -99,10 +93,9 @@ button.small{padding:6px 12px;font-size:14px}
 <div class="logo">📡 輿情雷達</div>
 <div class="slogan">LISTEN · UNDERSTAND · ACT</div>
 <nav id="sidenav"></nav>
-<div class="sidefoot"><div id="sidewho"></div>
-<div id="recoverystatus"></div>
-<button class="gray" id="recoverybtn" onclick="makeRecoveryCode()">設定復原碼</button>
-<button class="gray" onclick="logout()">登出</button>
+<div class="sidefoot"><div id="sidewho">💾 本機模式</div>
+<div>搜尋紀錄、討論資料、警示與設定只存在這台裝置的瀏覽器，換電腦或換瀏覽器不會同步。</div>
+<button class="gray" onclick="clearLocalData()">清除本機資料</button>
 <p>資料來自公開來源<br>即時搜尋、逐則可核對</p></div>
 </aside>
 <main>
@@ -114,30 +107,8 @@ button.small{padding:6px 12px;font-size:14px}
 <div class="step"><b>2. 即時分析</b><br>搜尋公開資料，自動算聲量、情緒與風險。</div>
 <div class="step"><b>3. 警示追蹤</b><br>負面升溫或危機字眼出現，自動提醒你處理。</div></div>
 
-<section class="card" id="auth"><h2>登入</h2>
-<div class="row"><input id="user" placeholder="電子郵件" type="email" autocomplete="email"><input id="pass" type="password" placeholder="密碼" autocomplete="current-password"><button onclick="login()">登入</button></div>
-<p><button class="gray" onclick="demoLogin()">👀 使用示範帳號體驗（不用註冊）</button></p>
-<p class="muted" style="font-size:13px">示範帳號的資料與正式帳號分開存放，適合快速體驗；要保存自己的搜尋紀錄請註冊正式帳號。</p>
-<p>還沒有帳號？<a href="#" onclick="showRegister();return false">免費註冊</a>　<a href="#" onclick="showForgot();return false">忘記密碼？</a></p>
-<p class="muted" style="font-size:13px">密碼以加鹽雜湊儲存在此瀏覽器；請勿使用其他網站的常用密碼。</p>
-<p class="muted" style="font-size:13px">登不進去、想重新開始？帳號存在這個瀏覽器、沒有後台可刪，可<a href="#" onclick="clearLocalData();return false">清除本機帳號資料</a>後重新註冊。</p><p id="authmsg" class="muted"></p></section>
-
-<section class="card" id="forgot" hidden><h2>找回密碼</h2>
-<p class="warn">本站是靜態網站、沒有後端，無法寄送驗證信。請用註冊時保存的<b>復原碼</b>重設密碼；復原碼遺失就無法找回，只能重新註冊新帳號（舊帳號資料存在原瀏覽器，無法轉移）。</p>
-<div class="row"><input id="fuser" placeholder="電子郵件（帳號）" type="email" autocomplete="email"><input id="fcode" placeholder="復原碼，如 ABCD-EFGH-JKMN" autocomplete="off" style="text-transform:uppercase"></div>
-<div class="row" style="margin-top:8px"><input id="fpass" type="password" placeholder="新密碼（至少8碼，含大小寫與數字）" autocomplete="new-password"><input id="fpass2" type="password" placeholder="再次輸入新密碼" autocomplete="new-password"><button onclick="forgotReset()">重設密碼</button></div>
-<p>想起密碼了？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="forgotmsg" class="muted"></p></section>
-
-<section class="card" id="reg" hidden><h2>註冊帳號</h2>
-<div class="row"><input id="ruser" placeholder="電子郵件（帳號）" type="email" autocomplete="email"></div>
-<div class="row" style="margin-top:8px"><input id="rpass" type="password" placeholder="密碼（至少8碼，含大小寫與數字）" autocomplete="new-password"><input id="rpass2" type="password" placeholder="再次輸入密碼" autocomplete="new-password"><button id="regbtn" onclick="register()">註冊</button></div>
-<p class="warn">本站帳號只存在這個瀏覽器，密碼會以加鹽 SHA-256 雜湊儲存、不存明碼；但這不是正式帳號系統，<b>請勿使用你其他網站的常用密碼</b>，請另外設一組本站專用密碼。</p>
-<p class="muted">註冊成功後會產生一組復原碼，請務必保存：本站沒有後端、無法寄驗證信，忘記密碼時只能靠復原碼找回。</p>
-<p>已有帳號？<a href="#" onclick="showLogin();return false">返回登入</a></p><p id="regmsg" class="muted"></p></section>
-
-<div id="app" hidden>
-<div class="demobanner" id="demobanner" hidden>👀 示範模式：你正在用示範帳號體驗，搜尋與紀錄只存在示範帳號，與正式帳號分開；登出後註冊正式帳號即可保存自己的資料。</div>
-<section class="card"><h2 style="margin-top:0">關鍵字搜尋</h2><p class="muted">輸入公司、詞語、產品或事件，按 Enter 或搜尋分析。結果與紀錄都存在你的帳號。</p>
+<div id="app">
+<section class="card"><h2 style="margin-top:0">關鍵字搜尋</h2><p class="muted">輸入公司、詞語、產品或事件，按 Enter 或搜尋分析。結果與紀錄都存在這台裝置的瀏覽器。</p>
 <div class="row"><input id="kw" placeholder="例如：台積電、星巴克、颱風假"><button id="searchbtn" onclick="search()">搜尋分析</button></div>
 <div class="row hot" style="margin-top:10px"><span class="muted">熱門關鍵字：</span>
 <button onclick="quick('台積電')">台積電</button><button onclick="quick('星巴克')">星巴克</button><button onclick="quick('iPhone')">iPhone</button><button onclick="quick('颱風假')">颱風假</button><button onclick="quick('統一超商')">統一超商</button></div>
@@ -260,17 +231,10 @@ button.small{padding:6px 12px;font-size:14px}
 <p>準確率的來源：「情緒模型驗證」頁內建 36 句<b>由我們人工標註的測試句</b>（正／負／中立各 12 句），按下執行即時計算。<b>這不是外部驗證</b>，句子是我們自己寫的，準確率可能高估真實社群留言的表現；引用時請註明是自建測試集，並以驗證頁當場算出的數字為準。</p>
 <h3>風險指數怎麼算</h3>
 <p>風險指數 = 負面比例 × 70 ＋ 危機關鍵字每則 6 分（上限 30），最高 100。它是快速健檢用的相對指標，不是精密的危機預測模型。</p>
-<h3>帳號與資料限制</h3>
-<p>本站是靜態網站、沒有後端：帳號、搜尋紀錄、討論資料都存在<b>你這台裝置的瀏覽器</b>，換電腦或換瀏覽器不會同步，清掉瀏覽器資料就沒了。密碼以加鹽雜湊儲存、沒有後台可查；忘記密碼只能靠註冊時保存的復原碼，無法寄驗證信。請勿使用其他網站的常用密碼。</p>
+<h3>本機資料限制</h3>
+<p>本站不需登入、也沒有帳號系統：搜尋紀錄、討論資料、警示與門檻設定都存在<b>你這台裝置的瀏覽器</b>，換電腦或換瀏覽器不會同步，清掉瀏覽器資料就沒了。舊版帳號資料會在第一次開啟新版時自動合併到本機空間，不用重新註冊。想重新開始，可用左側欄「清除本機資料」刪掉這個瀏覽器裡的本站資料（無法復原）。</p>
 </section>
 </div>
-<div class="modalwrap" id="codemodal" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="codetitle">
-<h2 id="codetitle" style="margin-top:0">請保存你的復原碼</h2>
-<p>這是忘記密碼時唯一的找回方式。本站沒有後端、無法寄驗證信，復原碼只會顯示這一次（系統只存雜湊、不存明碼），遺失就無法找回。</p>
-<div class="codebox" id="codeshow"></div>
-<p id="codemsg" class="muted"></p>
-<div class="row"><button onclick="copyRecoveryCode()">複製復原碼</button><button class="gray" onclick="closeCodeModal()">我已保存</button></div>
-</div></div>
 <footer>輿情雷達 Brand Risk Radar｜資料來自維基百科、新聞與公開社群來源，情緒由中文詞彙規則判定（含否定與程度加權），判讀請核對原文連結。</footer>
 </main></div>
 <script>
@@ -280,7 +244,7 @@ const NEG=['差','爛','失望','抱怨','問題','故障','延遲','漲價','�
 const CRISIS=['詐騙','倒閉','危機','違規','罰','投訴','退款','當機','停電','食安','外洩','召回','中毒','破產','炎上','抵制','訴訟'];
 const INTENSIFIERS=[['非常',2],['極其',2],['超級',2],['十分',1.5],['相當',1.5],['真的',1.5],['太',1.5],['超',1.5],['很',1.5],['有點',0.5],['稍微',0.5],['一點',0.5],['略',0.5]];
 const TOPICS={'價格與優惠':['價格','優惠','折扣','便宜','漲價'],'品質與故障':['品質','故障','壞','當機','問題'],'服務與客服':['服務','客服','退款','投訴'],'成長與獲利':['成長','獲利','營收','領先'],'危機與爭議':CRISIS};
-let currentKw='', mentionPage=1, sourceSig='', historyPage=1, searchInFlight=false, compareInFlight=false, registerInFlight=false;
+let currentKw='', mentionPage=1, sourceSig='', historyPage=1, searchInFlight=false, compareInFlight=false;
 const fetchInFlight=new Map(), openHistoryGroups=new Set();let historyGroupsTouched=false;
 const BRANDS=[
 ['華碩','ASUS','ROG、華碩電腦','電子科技'],['宏碁','Acer','Predator、宏碁電腦','電子科技'],
@@ -312,99 +276,64 @@ function viewBrand(name){currentKw=name;$('kw').value=name;mentionPage=1;tab('�
 function pageMove(d){mentionPage+=d;render()}
 let storageWarned=false;
 function storageWarn(msg){if(storageWarned)return;storageWarned=true;console.warn(msg);
- setTimeout(()=>{let el=$('authmsg');if(el)el.textContent=msg;alert(msg)},0)}
-const users=()=>{try{let raw=localStorage.getItem('users');if(!raw)return{};
-  let parsed=JSON.parse(raw);
-  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('格式不是帳號物件');
-  return parsed}catch(e){storageWarn('⚠️ 本機帳號資料損壞、無法讀取（'+e.message+'）。本站沒有後台可還原；你可以清除本機帳號資料後重新註冊，舊資料將無法救回。');return{}}};
-const save=u=>{try{localStorage.setItem('users',JSON.stringify(u));return true}
- catch(e){storageWarn('⚠️ 本機資料儲存失敗（'+e.message+'），可能是瀏覽器空間不足或封鎖儲存，剛才的變更可能沒有存下來。');return false}};
-const me=()=>{try{return localStorage.getItem('current')}catch(e){return null}};
-function myData(){let u=users(),c=me();if(!c||!u[c]||typeof u[c]!=='object')return null;u[c].mentions??=[];u[c].history??=[];u[c].alerts??=[];u[c].th??={neg:30,risk:60};return u}
-function resetViewState(){currentKw='';mentionPage=1;historyPage=1;sourceSig='';
- if($('kw'))$('kw').value='';if($('ovtitle'))$('ovtitle').textContent='總覽';
- if($('searchmsg'))$('searchmsg').textContent='';if($('searchprog'))$('searchprog').innerHTML='';
- if($('compare'))$('compare').innerHTML='';if($('copymsg'))$('copymsg').textContent=''}
-function showRegister(){resetViewState();$('auth').hidden=true;$('forgot').hidden=true;$('reg').hidden=false}
-function showLogin(){resetViewState();$('reg').hidden=true;$('forgot').hidden=true;$('auth').hidden=false}
-function showForgot(){resetViewState();$('auth').hidden=true;$('reg').hidden=true;$('forgot').hidden=false;$('forgotmsg').textContent=''}
-const CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-function genRecoveryCode(){let a=new Uint32Array(12);crypto.getRandomValues(a);
- let raw=[...a].map(n=>CODE_CHARS[n%CODE_CHARS.length]).join('');
- return raw.slice(0,4)+'-'+raw.slice(4,8)+'-'+raw.slice(8,12)}
-function normCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function genSalt(){let a=new Uint8Array(16);crypto.getRandomValues(a);return[...a].map(b=>b.toString(16).padStart(2,'0')).join('')}
-async function hashSecret(value,salt){let data=salt+':'+String(value);
- if(crypto.subtle){let buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data));
-  return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
- let h1=0xdeadbeef,h2=0x41c6ce57;
- for(let r=0;r<1000;r++)for(let i=0;i<data.length;i++){let ch=data.charCodeAt(i);
-  h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
- return(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
-const hashCode=(code,salt)=>hashSecret(normCode(code),salt);
-async function setPassword(u,e,pw){let salt=genSalt();
- u[e].passSalt=salt;u[e].passHash=await hashSecret(pw,salt);delete u[e].pass}
-// 回傳 true/false；舊明碼帳號驗證成功時就地升級為雜湊（呼叫端負責 save）
-async function verifyPassword(u,e,pw){let acct=u[e];if(!acct)return false;
- if(acct.passHash)return await hashSecret(pw,acct.passSalt||'')===acct.passHash;
- if(typeof acct.pass==='string'&&acct.pass!==''&&acct.pass===pw){await setPassword(u,e,pw);return true}
- return false}
-async function setRecovery(u,e){let code=genRecoveryCode(),salt=genSalt();
- u[e].recoverySalt=salt;u[e].recoveryHash=await hashCode(code,salt);
- u[e].recoveryAt=new Date().toISOString();return code}
-let shownCode='', codeCloseAction=null;
-function showCodeModal(code,title,afterClose){shownCode=code;codeCloseAction=afterClose||null;$('codetitle').textContent=title||'請保存你的復原碼';
- $('codeshow').textContent=code;$('codemsg').textContent='';$('codemodal').hidden=false}
-function closeCodeModal(){$('codemodal').hidden=true;shownCode='';let act=codeCloseAction;codeCloseAction=null;
- if(act&&act.type==='login'){showLogin();$('user').value=act.email||'';$('pass').value='';
-  $('authmsg').textContent=act.msg||'請用剛註冊的帳號登入';$('pass').focus()}}
-async function copyRecoveryCode(){try{await navigator.clipboard.writeText(shownCode);
- $('codemsg').textContent='已複製，請貼到安全的地方保存。'}
- catch(e){$('codemsg').textContent='複製失敗，請手動抄下上方復原碼。'}}
-async function register(){if(registerInFlight)return;let e=$('ruser').value.trim().toLowerCase(),pw=$('rpass').value;
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return $('regmsg').textContent='帳號必須是電子郵件';
- if(!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(pw))return $('regmsg').textContent='密碼至少8碼，含大小寫英文與數字';
- if(pw!==$('rpass2').value)return $('regmsg').textContent='兩次密碼不一致';
- if(e===DEMO_EMAIL)return $('regmsg').textContent='此電子郵件為示範帳號保留，請換一個電子郵件註冊';
- let u=users();if(u[e])return $('regmsg').textContent='此電子郵件已註冊，請直接登入';
- registerInFlight=true;let btn=$('regbtn');btn.disabled=true;btn.textContent='註冊中…';
- try{u[e]={history:[],mentions:[],alerts:[],th:{neg:30,risk:60}};await setPassword(u,e,pw);
- let code=await setRecovery(u,e);save(u);
- $('rpass').value='';$('rpass2').value='';
- $('regmsg').textContent='註冊成功，請保存復原碼後返回登入';
- showCodeModal(code,'註冊成功，請保存你的復原碼',{type:'login',email:e,msg:'註冊成功，請用剛註冊的帳號登入'});}
- finally{registerInFlight=false;btn.disabled=false;btn.textContent='註冊'}}
-async function forgotReset(){let e=$('fuser').value.trim().toLowerCase(),pw=$('fpass').value,msg=t=>$('forgotmsg').textContent=t;
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return msg('請輸入正確的電子郵件帳號');
- if(e===DEMO_EMAIL)return msg('示範帳號不用找回密碼，直接按「使用示範帳號體驗」進入即可');
- let u=users();if(!u[e])return msg('帳號不存在：這個電子郵件尚未註冊，請確認輸入或先註冊');
- if(!u[e].recoveryHash)return msg('此帳號尚未設定復原碼，無法用復原碼找回。若還記得密碼，請登入後在左側欄設定復原碼；若密碼與復原碼都沒有，因本站無後端、無法寄驗證信，只能重新註冊新帳號');
- if(!normCode($('fcode').value))return msg('請輸入復原碼');
- if(await hashCode($('fcode').value,u[e].recoverySalt||'')!==u[e].recoveryHash)return msg('復原碼錯誤，請確認後再試（不分大小寫，連字號可省略）');
- if(!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}/.test(pw))return msg('新密碼至少8碼，含大小寫英文與數字');
- if(pw!==$('fpass2').value)return msg('兩次新密碼不一致');
- await setPassword(u,e,pw);let code=await setRecovery(u,e);save(u);
- $('fcode').value='';$('fpass').value='';$('fpass2').value='';
- msg('密碼重設成功，舊復原碼已失效。請保存新復原碼，再返回登入');
- showCodeModal(code,'密碼重設成功，請保存新復原碼',{type:'login',email:e,msg:'密碼重設成功，請用新密碼登入'});}
-async function makeRecoveryCode(){if(isDemo())return alert('示範帳號不用設定復原碼；註冊正式帳號後才需要保存復原碼。');let u=myData(),c=me();if(!u||!u[c])return;
- if(u[c].recoveryHash&&!confirm('產生新復原碼後，舊復原碼會立即失效。確定要重設嗎？'))return;
- let code=await setRecovery(u,c);save(u);render();
- showCodeModal(code,u[c].recoveryAt?'請保存你的新復原碼':'請保存你的復原碼')}
-const DEMO_EMAIL='demo@brand-risk-radar.local';
-const isDemo=()=>me()===DEMO_EMAIL;
-function demoLogin(){let u=users();
- if(!u[DEMO_EMAIL]){u[DEMO_EMAIL]={demo:true,history:[],mentions:[],alerts:[],th:{neg:30,risk:60}};save(u)}
- else if('pass' in u[DEMO_EMAIL]){delete u[DEMO_EMAIL].pass;save(u)}
- resetViewState();localStorage.setItem('current',DEMO_EMAIL);show(false)}
-async function login(){let e=$('user').value.trim().toLowerCase(),u=users();
- if(e===DEMO_EMAIL)return $('authmsg').textContent='這是示範帳號，請直接按「使用示範帳號體驗」進入';
- if(!u[e]||!(await verifyPassword(u,e,$('pass').value)))return $('authmsg').textContent='帳號或密碼錯誤';
- save(u);resetViewState();localStorage.setItem('current',e);show(false)}
-function logout(){localStorage.removeItem('current');location.reload()}
+ setTimeout(()=>alert(msg),0)}
+// 無帳號、本機單一使用者空間：搜尋紀錄／討論／警示／門檻只存此瀏覽器。
+// 舊版帳號資料（users/current）在首次載入時自動合併遷移，不讓使用者資料消失。
+const LOCAL_KEY='brandRadarLocalV1', LOCAL_ID='local';
+const me=()=>LOCAL_ID;
+function emptyLocalData(){return{mentions:[],history:[],alerts:[],th:{neg:30,risk:60}}}
+function normalizeLocalData(d){let out=emptyLocalData();
+ if(!d||typeof d!=='object'||Array.isArray(d))return out;
+ if(Array.isArray(d.mentions))out.mentions=d.mentions.filter(m=>m&&typeof m==='object');
+ if(Array.isArray(d.history))out.history=d.history.filter(h=>h&&typeof h==='object'&&h.keyword);
+ if(Array.isArray(d.alerts))out.alerts=d.alerts.filter(a=>a&&typeof a==='object');
+ if(d.th&&typeof d.th==='object')out.th={neg:+d.th.neg||30,risk:+d.th.risk||60};
+ return out}
+function mergeIntoLocal(base,src){
+ let mSeen=new Map(base.mentions.map(m=>[m.keyword+'|'+m.title+'|'+m.text,m]));
+ for(let m of src.mentions||[]){let k=m.keyword+'|'+m.title+'|'+m.text;
+  if(!mSeen.has(k)){base.mentions.push(m);mSeen.set(k,m)}
+  else if(m.manualSentiment&&!mSeen.get(k).manualSentiment)Object.assign(mSeen.get(k),m)}
+ let hSeen=new Set(base.history.map(h=>[h.keyword,h.ts||h.time,h.volume,h.risk].join('|')));
+ for(let h of src.history||[]){let k=[h.keyword,h.ts||h.time,h.volume,h.risk].join('|');
+  if(!hSeen.has(k)){base.history.push(h);hSeen.add(k)}}
+ let aSeen=new Set(base.alerts.map(a=>[a.kw||'',a.type||'',a.text,a.time,!!a.closed].join('|')));
+ for(let a of src.alerts||[]){let k=[a.kw||'',a.type||'',a.text,a.time,!!a.closed].join('|');
+  if(!aSeen.has(k)){base.alerts.push(a);aSeen.add(k)}}
+ return base}
+function sortLocalData(d){
+ d.history.sort((a,b)=>(b.ts||Date.parse(b.time)||0)-(a.ts||Date.parse(a.time)||0));
+ return d}
+function readLocalData(){
+ let data=emptyLocalData(),hasLocal=false,legacy=null,current=null;
+ try{let raw=localStorage.getItem(LOCAL_KEY);
+  if(raw){data=normalizeLocalData(JSON.parse(raw));hasLocal=true}}
+ catch(e){storageWarn('⚠️ 本機資料損壞、無法讀取（'+e.message+'）。本站沒有後台可還原；可清除本機資料後重新開始，舊資料將無法救回。')}
+ try{current=localStorage.getItem('current');
+  let raw=localStorage.getItem('users');
+  if(raw){let parsed=JSON.parse(raw);
+   if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))legacy=parsed}}
+ catch(e){storageWarn('⚠️ 舊版帳號資料損壞、無法遷移（'+e.message+'）。本站沒有後台可還原；可清除本機資料後重新開始。')}
+ if(legacy){
+  let entries=Object.entries(legacy).filter(([,v])=>v&&typeof v==='object');
+  // 目前帳號優先決定門檻，其次非示範帳號，最後才示範帳號；資料本身全部合併
+  let ordered=[...entries].sort(([a],[b])=>(a===current?-1:b===current?1:0));
+  let thSrc=(ordered.find(([,v])=>v.th&&!v.demo)||ordered.find(([,v])=>v.th)||[])[1];
+  for(let [,v] of entries)mergeIntoLocal(data,normalizeLocalData(v));
+  if(!hasLocal&&thSrc)data.th=normalizeLocalData(thSrc).th;
+  sortLocalData(data);
+  try{localStorage.setItem(LOCAL_KEY,JSON.stringify(data));
+   localStorage.removeItem('users');localStorage.removeItem('current')}catch(e){}
+ }else if(current!==null){try{localStorage.removeItem('current')}catch(e){}}
+ return data}
+function saveData(d){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(normalizeLocalData(d)));return true}
+ catch(e){storageWarn('⚠️ 本機資料儲存失敗（'+e.message+'），可能是瀏覽器空間不足或封鎖儲存，剛才的變更可能沒有存下來。');return false}}
+// 相容既有呼叫形狀：myData() 回傳 {local: 本機資料}，save() 寫回本機空間
+function myData(){return{[LOCAL_ID]:readLocalData()}}
+const save=u=>saveData(u&&u[LOCAL_ID]?u[LOCAL_ID]:u);
 function clearLocalData(){
- if(!confirm('確定要清除本機帳號資料嗎？\n\n這會刪除此瀏覽器內本站的所有帳號、搜尋紀錄、討論資料、警示與設定（包含復原碼），且無法復原。\n\n本站沒有後台，帳號只存在這個瀏覽器；清除後可用同一個電子郵件重新註冊。'))return;
- ['users','current','searchCacheV1','searchCacheV2'].forEach(k=>localStorage.removeItem(k));
+ if(!confirm('確定要清除本機資料嗎？\n\n這會刪除此瀏覽器內本站的搜尋紀錄、討論資料、警示與設定，且無法復原。\n\n本站沒有帳號與後台，資料只存在這個瀏覽器；清除後重新整理即可重新開始。'))return;
+ [LOCAL_KEY,'users','current','searchCacheV1','searchCacheV2'].forEach(k=>localStorage.removeItem(k));
  location.reload()}
 function analyzeSentiment(text){text=String(text||'');let lower=text.toLowerCase();
  let lex=[...POS.map(w=>[w,1]),...NEG.map(w=>[w,-1])].sort((a,b)=>b[0].length-a[0].length);
@@ -445,7 +374,7 @@ function doubtInfo(m){
  if(sarc&&an.label!=='負面')reasons.push('疑似反諷語氣（出現「'+sarc+'」）');
  return{doubt:reasons.length>0,reasons:reasons,score:an.score}}
 function mentionKey(m){return[m.keyword,m.title,m.text,m.platform,m.date].join('|')}
-// 手動改判：存回帳號資料，總覽數字即時重算；原自動判定保留，可還原
+// 手動改判：存回本機資料，總覽數字即時重算；原自動判定保留，可還原
 function fixSentiment(key,label){let u=myData(),c=me();if(!u||!u[c])return;
  let m=u[c].mentions.find(x=>mentionKey(x)===decodeURIComponent(key));if(!m)return;
  if(!m.autoSentiment)m.autoSentiment=m.sentiment;
@@ -812,14 +741,6 @@ function withinDays(v,days){let d=parseMentionDate(v);if(!d)return false;
  let now=new Date();now.setHours(23,59,59,999);
  return d.getTime()<=now.getTime()&&now.getTime()-d.getTime()<=days*24*60*60*1000}
 function render(){let u=myData();if(!u)return;let c=me(),d=u[c];
- $('sidewho').textContent=isDemo()?'👀 示範帳號（示範模式）':c;
- $('demobanner').hidden=!isDemo();
- if(isDemo()){$('recoverystatus').textContent='示範模式：資料與正式帳號分開存放，不用設定復原碼。';
-  $('recoverybtn').hidden=true}
- else if(d.recoveryHash){$('recoverybtn').hidden=false;$('recoverystatus').textContent='🔑 已設定復原碼'+(d.recoveryAt?'（'+d.recoveryAt.slice(0,10)+'）':'');
-  $('recoverybtn').textContent='重設復原碼'}
- else{$('recoverybtn').hidden=false;$('recoverystatus').textContent='⚠️ 尚未設定復原碼，忘記密碼將無法找回（無後端、不能寄驗證信），請先設定並保存。';
-  $('recoverybtn').textContent='設定復原碼'}
  if(normalizeAlerts(d))save(u);
  let openAlerts=d.alerts.filter(a=>!a.closed).length,bdg=$('alertbadge');if(bdg){bdg.textContent=openAlerts;bdg.style.display=openAlerts?'':'none'}
  $('thneg').value=d.th.neg;$('thrisk').value=d.th.risk;
@@ -944,10 +865,11 @@ function exportCsv(){let scope=$('exportscope')?$('exportscope').value:'all';
  download(new Blob(['\ufeff'+csv],{type:'text/csv'}),
   scope==='current'?('brand-risk-'+currentKw.replace(/[\\/:*?"<>|]/g,'')+'.csv'):'brand-risk-data-all.csv');
  $('exportmsg').textContent='已匯出 '+(scope==='current'?('「'+currentKw+'」'):'全部關鍵字')+'共 '+list.length+' 則。'}
-function clearMine(){if(!confirm('確定清除你帳號的討論資料？'))return;let u=myData();u[me()].mentions=[];save(u);render()}
+function clearMine(){if(!confirm('確定清除本機的討論資料？'))return;let u=myData();u[me()].mentions=[];save(u);render()}
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
-function show(restoreKw){if(!me()||!users()[me()])return;
- if(restoreKw!==false&&!currentKw){let d=users()[me()];currentKw=(d.history&&d.history[0]&&d.history[0].keyword)||''}$('auth').hidden=true;$('reg').hidden=true;$('forgot').hidden=true;$('app').hidden=false;
+function show(restoreKw){
+ if(restoreKw!==false&&!currentKw){let d=readLocalData();currentKw=(d.history&&d.history[0]&&d.history[0].keyword)||''}
+ $('app').hidden=false;
  $('sidebar').hidden=false;$('menubtn').hidden=false;document.body.classList.add('has-sidebar');
  $('sidenav').innerHTML=PAGES.map((p,i)=>'<button class="'+(i===0?'on':'')+'" data-page="'+p+'" onclick="tab(\''+p+'\')">'+PAGEICON[p]+' '+p+(p==='風險警示'?'<span class="badge" id="alertbadge" style="display:none"></span>':'')+'</button>').join('');render()}
 function tab(p){PAGES.forEach(x=>$('page-'+x).hidden=x!==p);
@@ -958,8 +880,6 @@ function tab(p){PAGES.forEach(x=>$('page-'+x).hidden=x!==p);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
  if(document.activeElement===$('kw'))search();
  else if(document.activeElement===$('kw2')||document.activeElement===$('cmpa'))compare();
- else if(document.activeElement===$('pass')||document.activeElement===$('user'))login();
- else if(document.activeElement===$('rpass2'))register();
- else if(document.activeElement===$('fpass2')||document.activeElement===$('fcode'))forgotReset()});
+});
 show();
 </script></body></html>
